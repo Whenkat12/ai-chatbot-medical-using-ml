@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+python-jose
+passlib[bcrypt]
+python-dotenv
+motor
+python-multipart
+httpx
+scikit-learn
+joblib
+pandas
