@@ -370,7 +370,7 @@ const HospitalFinder = () => {
             <button
               onClick={handleSearch}
               disabled={!location || isLoading}
-              className="bg-gradient-to-r from-emerald-600 to-emerald-700 text-white px-8 py-4 rounded-xl hover:from-emerald-700 hover:to-emerald-800 transition-all duration-200 font-semibold text-lg shadow-lg hover:shadow-xl transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-3"
+              className="bg-primary-500 text-white px-8 py-4 rounded-xl hover:bg-primary-600 transition-all duration-200 font-semibold text-lg shadow-lg hover:shadow-xl transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-3"
             >
               {isLoading ? (
                 <>
@@ -387,7 +387,7 @@ const HospitalFinder = () => {
 
             <button
               onClick={() => setShowUploadModal(true)}
-              className="bg-slate-700 hover:bg-slate-600 text-white px-6 py-4 rounded-xl transition-all duration-200 font-medium shadow-lg hover:shadow-xl transform hover:scale-105 flex items-center space-x-2"
+              className="bg-accent text-white px-6 py-4 rounded-xl hover:bg-accent/80 transition-all duration-200 font-medium shadow-lg hover:shadow-xl transform hover:scale-105 flex items-center space-x-2"
             >
               <Upload className="h-5 w-5" />
               <span>{t.uploadDocs}</span>
@@ -400,8 +400,8 @@ const HospitalFinder = () => {
                 onClick={() => setViewMode('list')}
                 className={`px-4 py-2 rounded-lg transition-all duration-200 flex items-center space-x-2 ${
                   viewMode === 'list' 
-                    ? 'bg-emerald-600 text-white' 
-                    : 'bg-slate-700 text-cool-gray hover:bg-slate-600'
+                    ? 'bg-primary-500 text-white' 
+                    : 'bg-accent text-white hover:bg-accent/80'
                 }`}
               >
                 <List className="h-4 w-4" />

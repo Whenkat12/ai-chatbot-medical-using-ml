@@ -67,16 +67,16 @@ const Home = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 dark:from-neutral-900 dark:via-neutral-800 dark:to-neutral-900">
+    <div className="min-h-screen bg-gradient-to-br from-neutral-100 via-white to-primary/10 dark:from-neutral-900 dark:via-neutral-800 dark:to-neutral-900">
       {/* Navigation */}
-      <nav className="bg-white/80 dark:bg-neutral-900/80 backdrop-blur-md border-b border-neutral-200 dark:border-neutral-700 sticky top-0 z-50">
+      <nav className="bg-neutral-100/80 dark:bg-neutral-900/80 backdrop-blur-md border-b border-neutral-200 dark:border-neutral-700 sticky top-0 z-50">
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
-              <div className="bg-gradient-to-br from-primary-500 to-primary-600 p-2 rounded-xl">
+              <div className="bg-primary p-2 rounded-xl">
                 <Stethoscope className="h-8 w-8 text-white" />
               </div>
-              <span className="text-2xl font-bold bg-gradient-to-r from-primary-600 to-success-600 bg-clip-text text-transparent">
+              <span className="text-2xl font-bold bg-gradient-to-r from-primary to-success-500 bg-clip-text text-transparent">
                 MediGuide
               </span>
             </div>
@@ -84,13 +84,13 @@ const Home = () => {
             <div className="flex items-center space-x-4">
               <Link
                 to="/login"
-                className="text-neutral-600 dark:text-neutral-300 hover:text-primary-600 dark:hover:text-primary-400 font-medium transition-colors duration-200"
+                className="text-subtleAccent dark:text-neutral-300 hover:text-primary font-medium transition-colors duration-200"
               >
                 Sign In
               </Link>
               <Link
                 to="/register"
-                className="bg-gradient-to-r from-primary-600 to-primary-700 text-white px-6 py-2.5 rounded-lg hover:from-primary-700 hover:to-primary-800 transition-all duration-200 font-medium shadow-lg hover:shadow-xl transform hover:scale-105"
+                className="bg-primary text-white px-6 py-2.5 rounded-lg hover:bg-primary/80 transition-all duration-200 font-medium shadow-lg hover:shadow-xl transform hover:scale-105"
               >
                 Get Started
               </Link>
@@ -108,19 +108,19 @@ const Home = () => {
       >
         <div className="text-center max-w-4xl mx-auto">
           <motion.div variants={itemVariants} className="mb-8">
-            <div className="inline-flex items-center space-x-2 bg-gradient-to-r from-primary-100 to-success-100 dark:from-primary-900/30 dark:to-success-900/30 text-primary-700 dark:text-primary-300 px-4 py-2 rounded-full text-sm font-medium mb-6">
+            <div className="inline-flex items-center space-x-2 bg-gradient-to-r from-primary/10 to-accent/10 dark:from-primary/20 dark:to-accent/20 text-primary px-4 py-2 rounded-full text-sm font-medium mb-6">
               <Zap className="h-4 w-4" />
               <span>AI-Powered Healthcare Assistant</span>
             </div>
             
             <h1 className="text-5xl md:text-7xl font-bold text-neutral-900 dark:text-white mb-6 leading-tight">
               Meet{' '}
-              <span className="bg-gradient-to-r from-primary-600 via-purple-600 to-success-600 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-primary via-accent to-success-500 bg-clip-text text-transparent">
                 MediGuide
               </span>
             </h1>
             
-            <p className="text-xl md:text-2xl text-neutral-600 dark:text-neutral-300 mb-8 leading-relaxed">
+            <p className="text-xl md:text-2xl text-subtleAccent dark:text-neutral-300 mb-8 leading-relaxed">
               Your AI-Powered Medical Companion for instant health guidance, 
               symptom checking, and seamless healthcare management.
             </p>
@@ -129,7 +129,7 @@ const Home = () => {
           <motion.div variants={itemVariants} className="flex flex-col sm:flex-row gap-4 justify-center mb-16">
             <Link
               to="/register"
-              className="group bg-gradient-to-r from-primary-600 to-primary-700 text-white px-8 py-4 rounded-xl hover:from-primary-700 hover:to-primary-800 transition-all duration-300 font-semibold text-lg shadow-xl hover:shadow-2xl transform hover:scale-105 flex items-center justify-center space-x-2"
+            className="group bg-primary text-white px-8 py-4 rounded-xl hover:bg-primary/80 transition-all duration-300 font-semibold text-lg shadow-xl hover:shadow-2xl transform hover:scale-105 flex items-center justify-center space-x-2"
             >
               <span>Start Your Health Journey</span>
               <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform duration-200" />
@@ -137,7 +137,7 @@ const Home = () => {
             
             <Link
               to="/login"
-              className="bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white px-8 py-4 rounded-xl border-2 border-neutral-200 dark:border-neutral-700 hover:border-primary-300 dark:hover:border-primary-600 transition-all duration-300 font-semibold text-lg shadow-lg hover:shadow-xl transform hover:scale-105"
+            className="bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-white px-8 py-4 rounded-xl border-2 border-neutral-200 dark:border-neutral-700 hover:border-primary transition-all duration-300 font-semibold text-lg shadow-lg hover:shadow-xl transform hover:scale-105"
             >
               Sign In
             </Link>
@@ -152,15 +152,15 @@ const Home = () => {
                   key={feature.title}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
-                  className="group bg-white dark:bg-neutral-800 p-8 rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 border border-neutral-200 dark:border-neutral-700 hover:border-primary-300 dark:hover:border-primary-600 cursor-pointer"
+                className="group bg-neutral-100 dark:bg-neutral-800 p-8 rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 border border-neutral-200 dark:border-neutral-700 hover:border-primary cursor-pointer"
                 >
-                  <div className={`w-16 h-16 bg-gradient-to-br ${feature.color} rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300`}>
+                  <div className={`w-16 h-16 bg-gradient-to-br from-primary to-accent rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300`}>
                     <Icon className="h-8 w-8 text-white" />
                   </div>
                   <h3 className="text-xl font-bold text-neutral-900 dark:text-white mb-3">
                     {feature.title}
                   </h3>
-                  <p className="text-neutral-600 dark:text-neutral-300 leading-relaxed">
+                  <p className="text-subtleAccent dark:text-neutral-300 leading-relaxed">
                     {feature.description}
                   </p>
                 </motion.div>
@@ -169,19 +169,19 @@ const Home = () => {
           </motion.div>
 
           {/* Stats Section */}
-          <motion.div variants={itemVariants} className="bg-white dark:bg-neutral-800 rounded-3xl p-8 shadow-xl border border-neutral-200 dark:border-neutral-700">
+          <motion.div variants={itemVariants} className="bg-neutral-100 dark:bg-neutral-800 rounded-3xl p-8 shadow-xl border border-neutral-200 dark:border-neutral-700">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
               {stats.map((stat) => {
                 const Icon = stat.icon;
                 return (
                   <div key={stat.label} className="text-center">
-                    <div className="bg-gradient-to-br from-primary-100 to-success-100 dark:from-primary-900/30 dark:to-success-900/30 w-12 h-12 rounded-xl flex items-center justify-center mx-auto mb-3">
+                    <div className="bg-gradient-to-br from-primary/10 to-accent/10 dark:from-primary/20 dark:to-accent/20 w-12 h-12 rounded-xl flex items-center justify-center mx-auto mb-3">
                       <Icon className="h-6 w-6 text-primary-600 dark:text-primary-400" />
                     </div>
                     <div className="text-2xl md:text-3xl font-bold text-neutral-900 dark:text-white mb-1">
                       {stat.value}
                     </div>
-                    <div className="text-sm text-neutral-600 dark:text-neutral-400 font-medium">
+                    <div className="text-sm text-subtleAccent dark:text-neutral-400 font-medium">
                       {stat.label}
                     </div>
                   </div>
@@ -193,7 +193,7 @@ const Home = () => {
       </motion.section>
 
       {/* Features Section */}
-      <section className="bg-neutral-50 dark:bg-neutral-800/50 py-20">
+      <section className="bg-neutral-200 dark:bg-neutral-800/50 py-20">
         <div className="container mx-auto px-4">
           <motion.div 
             className="text-center mb-16"
@@ -205,7 +205,7 @@ const Home = () => {
             <h2 className="text-4xl md:text-5xl font-bold text-neutral-900 dark:text-white mb-6">
               Why Choose MediGuide?
             </h2>
-            <p className="text-xl text-neutral-600 dark:text-neutral-300 max-w-3xl mx-auto">
+            <p className="text-xl text-subtleAccent dark:text-neutral-300 max-w-3xl mx-auto">
               Experience the future of healthcare with our comprehensive AI-powered platform
             </p>
           </motion.div>
@@ -251,15 +251,15 @@ const Home = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.6, delay: index * 0.1 }}
                   viewport={{ once: true }}
-                  className="bg-white dark:bg-neutral-800 p-6 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 border border-neutral-200 dark:border-neutral-700"
+                  className="bg-neutral-100 dark:bg-neutral-800 p-6 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 border border-neutral-200 dark:border-neutral-700"
                 >
-                  <div className="bg-gradient-to-br from-primary-100 to-success-100 dark:from-primary-900/30 dark:to-success-900/30 w-12 h-12 rounded-xl flex items-center justify-center mb-4">
-                    <Icon className="h-6 w-6 text-primary-600 dark:text-primary-400" />
+                  <div className="bg-gradient-to-br from-primary/10 to-accent/10 dark:from-primary/20 dark:to-accent/20 w-12 h-12 rounded-xl flex items-center justify-center mb-4">
+                    <Icon className="h-6 w-6 text-primary dark:text-primary-400" />
                   </div>
                   <h3 className="text-lg font-bold text-neutral-900 dark:text-white mb-2">
                     {feature.title}
                   </h3>
-                  <p className="text-neutral-600 dark:text-neutral-300">
+                  <p className="text-subtleAccent dark:text-neutral-300">
                     {feature.description}
                   </p>
                 </motion.div>
@@ -273,7 +273,7 @@ const Home = () => {
       <section className="py-20">
         <div className="container mx-auto px-4">
           <motion.div 
-            className="bg-gradient-to-r from-primary-600 to-success-600 rounded-3xl p-12 text-center text-white shadow-2xl"
+            className="bg-gradient-to-r from-primary to-success-500 rounded-3xl p-12 text-center text-white shadow-2xl"
             initial={{ opacity: 0, scale: 0.95 }}
             whileInView={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.6 }}
@@ -287,7 +287,7 @@ const Home = () => {
             </p>
             <Link
               to="/register"
-              className="inline-flex items-center space-x-2 bg-white text-primary-600 px-8 py-4 rounded-xl hover:bg-neutral-50 transition-all duration-300 font-semibold text-lg shadow-lg hover:shadow-xl transform hover:scale-105"
+              className="inline-flex items-center space-x-2 bg-neutral-100 text-primary px-8 py-4 rounded-xl hover:bg-neutral-200 transition-all duration-300 font-semibold text-lg shadow-lg hover:shadow-xl transform hover:scale-105"
             >
               <span>Get Started Today</span>
               <ArrowRight className="h-5 w-5" />
@@ -302,15 +302,15 @@ const Home = () => {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             <div className="col-span-1 md:col-span-2">
               <div className="flex items-center space-x-3 mb-4">
-                <div className="bg-gradient-to-br from-primary-500 to-primary-600 p-2 rounded-xl">
+                <div className="bg-primary p-2 rounded-xl">
                   <Stethoscope className="h-6 w-6 text-white" />
                 </div>
                 <span className="text-xl font-bold">MediGuide</span>
               </div>
-              <p className="text-neutral-400 mb-4 max-w-md">
+              <p className="text-subtleAccent mb-4 max-w-md">
                 Empowering individuals with AI-powered healthcare guidance for a healthier tomorrow.
               </p>
-              <div className="text-sm text-neutral-500">
+              <div className="text-sm text-subtleAccent">
                 © 2024 MediGuide. All rights reserved.
               </div>
             </div>

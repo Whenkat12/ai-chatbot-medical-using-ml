@@ -3,11 +3,27 @@ import ReminderForm from '../components/ReminderForm';
 import ReminderList from '../components/ReminderList';
 import BackButton from '../components/BackButton';
 import { getReminders, deleteReminder, updateReminder } from '../services/api';
+import notificationService from '../services/notificationService';
+import pushNotificationService from '../services/pushNotificationService';
+import { toast } from 'react-toastify';
 
 const Reminders = () => {
   const [reminders, setReminders] = useState([]);
   const [showForm, setShowForm] = useState(false);
   const [editingReminder, setEditingReminder] = useState(null);
+
+  // Initialize push notifications
+  useEffect(() => {
+    pushNotificationService.initialize().then(success => {
+      if (success) {
+        console.log('Push notifications initialized');
+        toast.success('Push notifications enabled! You\'ll receive mobile notifications.');
+      } else {
+        console.warn('Push notifications not available');
+        toast.warn('Enable notifications to receive mobile reminders');
+      }
+    });
+  }, []);
 
   // Mock data for demonstration
   useEffect(() => {
@@ -96,21 +112,42 @@ const Reminders = () => {
       
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-800">Medication Reminders</h1>
-          <p className="text-gray-600 mt-2">
+          <h1 className="text-3xl font-bold text-neutral-900">Medication Reminders</h1>
+          <p className="text-subtleAccent mt-2">
             Manage your medication schedule and never miss a dose
           </p>
         </div>
         
-        <button
-          onClick={() => {
-            setShowForm(!showForm);
-            setEditingReminder(null);
-          }}
-          className="bg-teal-600 text-white px-6 py-3 rounded-lg hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 transition-all duration-200 font-medium"
-        >
-          {showForm ? 'Cancel' : 'Add New Reminder'}
-        </button>
+        <div className="flex items-center space-x-3">
+          <button
+            onClick={() => {
+              setShowForm(!showForm);
+              setEditingReminder(null);
+            }}
+            className="bg-primary-500 text-white px-6 py-3 rounded-lg hover:bg-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition-all duration-200 font-medium"
+          >
+            {showForm ? 'Cancel' : 'Add New Reminder'}
+          </button>
+          
+          <button
+            onClick={() => {
+              if (pushNotificationService.isPushNotificationEnabled()) {
+                pushNotificationService.sendTestNotification().then(success => {
+                  if (success) {
+                    toast.success('Mobile push notification sent! Check your phone.');
+                  } else {
+                    toast.error('Failed to send push notification');
+                  }
+                });
+              } else {
+                toast.warn('Please enable push notifications to test mobile notifications');
+              }
+            }}
+            className="bg-green-500 text-white px-4 py-3 rounded-lg hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-all duration-200 font-medium"
+          >
+            Test Mobile Notification
+          </button>
+        </div>
       </div>
 
       {showForm && (

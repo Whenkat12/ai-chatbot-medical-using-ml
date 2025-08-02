@@ -23,7 +23,7 @@ const Register = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [success, setSuccess] = useState(false);
 
-  const { register, isAuthenticated } = useAuth();
+  const isAuthenticated = false; // Remove useAuth for direct API call
   const navigate = useNavigate();
 
   const countries = [
@@ -154,7 +154,30 @@ const Register = () => {
 
       localStorage.setItem('mediguide_user_profile', JSON.stringify(userProfile));
 
-      const result = await register(formData.fullName, formData.email, formData.password);
+      // Send POST request to backend
+      const response = await fetch('/api/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: formData.fullName,
+          email: formData.email,
+          phone_number: formData.phoneNumber,
+          password: formData.password
+        })
+      });
+      const data = await response.json();
+      if (response.ok) {
+        setSuccess(true);
+        setTimeout(() => {
+          navigate('/login', {
+            state: {
+              message: 'Account created successfully! Please log in.'
+            }
+          });
+        }, 2000);
+      } else {
+        setError(data.detail || 'Registration failed. Please try again.');
+      }
       
       if (result.success) {
         setSuccess(true);
@@ -180,12 +203,12 @@ const Register = () => {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-teal-50 dark:from-neutral-900 dark:via-neutral-800 dark:to-neutral-900 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-md w-full">
-          <div className="bg-white dark:bg-neutral-800 rounded-xl shadow-lg border border-neutral-200 dark:border-neutral-700 p-8 text-center">
-            <div className="mb-4">
-              <CheckCircle className="h-16 w-16 text-green-500 mx-auto" />
-            </div>
-            <h2 className="text-2xl font-bold text-neutral-800 dark:text-neutral-200 mb-2">Account Created Successfully!</h2>
-            <p className="text-neutral-600 dark:text-neutral-400 mb-6">
+      <div className="bg-neutral-100 dark:bg-neutral-800 rounded-xl shadow-lg border border-neutral-200 dark:border-neutral-700 p-8 text-center">
+        <div className="mb-4">
+          <CheckCircle className="h-16 w-16 text-success-500 mx-auto" />
+        </div>
+        <h2 className="text-2xl font-bold text-neutral-900 dark:text-neutral-200 mb-2">Account Created Successfully!</h2>
+        <p className="text-subtleAccent dark:text-neutral-400 mb-6">
               Your MediGuide account has been created with your personal information. You will be redirected to the login page shortly.
             </p>
             <div className="flex items-center justify-center space-x-2 text-sm text-neutral-500 dark:text-neutral-400">
@@ -199,25 +222,25 @@ const Register = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-teal-50 dark:from-neutral-900 dark:via-neutral-800 dark:to-neutral-900 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-gradient-to-br from-neutral-100 via-white to-primary/10 dark:from-neutral-900 dark:via-neutral-800 dark:to-neutral-900 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-2xl w-full space-y-8">
         {/* Header */}
         <div className="text-center">
           <div className="flex justify-center">
-            <div className="bg-gradient-to-br from-primary-500 to-primary-600 p-3 rounded-full">
+            <div className="bg-primary p-3 rounded-full">
               <Stethoscope className="h-8 w-8 text-white" />
             </div>
           </div>
           <h2 className="mt-6 text-3xl font-bold text-neutral-900 dark:text-white">
             Join MediGuide
           </h2>
-          <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400">
+          <p className="mt-2 text-sm text-subtleAccent dark:text-neutral-400">
             Create your personalized account to get started with your AI-powered medical assistant
           </p>
         </div>
 
         {/* Register Form */}
-        <div className="bg-white dark:bg-neutral-800 rounded-xl shadow-lg border border-neutral-200 dark:border-neutral-700 p-8">
+        <div className="bg-neutral-100 dark:bg-neutral-800 rounded-xl shadow-lg border border-neutral-200 dark:border-neutral-700 p-8">
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* Personal Information Section */}
             <div>
@@ -229,11 +252,11 @@ const Register = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Full Name */}
                 <div>
-                  <label htmlFor="fullName" className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2">
+                  <label htmlFor="fullName" className="block text-sm font-medium text-neutral-900 dark:text-neutral-300 mb-2">
                     Full Name *
                   </label>
                   <div className="relative">
-                    <User className="absolute left-3 top-3 h-5 w-5 text-neutral-400" />
+                    <User className="absolute left-3 top-3 h-5 w-5 text-subtleAccent" />
                     <input
                       id="fullName"
                       name="fullName"
@@ -241,7 +264,7 @@ const Register = () => {
                       autoComplete="name"
                       value={formData.fullName}
                       onChange={handleChange}
-                      className="w-full pl-10 pr-4 py-3 border border-neutral-200 dark:border-neutral-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 bg-white dark:bg-neutral-700 text-neutral-900 dark:text-neutral-100"
+                      className="w-full pl-10 pr-4 py-3 border border-neutral-200 dark:border-neutral-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 bg-neutral-100 dark:bg-neutral-700 text-neutral-900 dark:text-neutral-100"
                       placeholder="Enter your full name"
                     />
                   </div>
@@ -249,11 +272,11 @@ const Register = () => {
 
                 {/* Email */}
                 <div>
-                  <label htmlFor="email" className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2">
+                  <label htmlFor="email" className="block text-sm font-medium text-neutral-900 dark:text-neutral-300 mb-2">
                     Email Address *
                   </label>
                   <div className="relative">
-                    <Mail className="absolute left-3 top-3 h-5 w-5 text-neutral-400" />
+                    <Mail className="absolute left-3 top-3 h-5 w-5 text-subtleAccent" />
                     <input
                       id="email"
                       name="email"
@@ -261,7 +284,7 @@ const Register = () => {
                       autoComplete="email"
                       value={formData.email}
                       onChange={handleChange}
-                      className="w-full pl-10 pr-4 py-3 border border-neutral-200 dark:border-neutral-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 bg-white dark:bg-neutral-700 text-neutral-900 dark:text-neutral-100"
+                      className="w-full pl-10 pr-4 py-3 border border-neutral-200 dark:border-neutral-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 bg-neutral-100 dark:bg-neutral-700 text-neutral-900 dark:text-neutral-100"
                       placeholder="Enter your email"
                     />
                   </div>
@@ -269,11 +292,11 @@ const Register = () => {
 
                 {/* Phone Number */}
                 <div>
-                  <label htmlFor="phoneNumber" className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2">
+                  <label htmlFor="phoneNumber" className="block text-sm font-medium text-neutral-900 dark:text-neutral-300 mb-2">
                     Phone Number *
                   </label>
                   <div className="relative">
-                    <Phone className="absolute left-3 top-3 h-5 w-5 text-neutral-400" />
+                    <Phone className="absolute left-3 top-3 h-5 w-5 text-subtleAccent" />
                     <input
                       id="phoneNumber"
                       name="phoneNumber"
@@ -281,7 +304,7 @@ const Register = () => {
                       autoComplete="tel"
                       value={formData.phoneNumber}
                       onChange={handleChange}
-                      className="w-full pl-10 pr-4 py-3 border border-neutral-200 dark:border-neutral-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 bg-white dark:bg-neutral-700 text-neutral-900 dark:text-neutral-100"
+                      className="w-full pl-10 pr-4 py-3 border border-neutral-200 dark:border-neutral-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 bg-neutral-100 dark:bg-neutral-700 text-neutral-900 dark:text-neutral-100"
                       placeholder="Enter your phone number"
                     />
                   </div>
@@ -289,7 +312,7 @@ const Register = () => {
 
                 {/* Gender */}
                 <div>
-                  <label htmlFor="gender" className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2">
+                  <label htmlFor="gender" className="block text-sm font-medium text-neutral-900 dark:text-neutral-300 mb-2">
                     Gender *
                   </label>
                   <select
@@ -297,7 +320,7 @@ const Register = () => {
                     name="gender"
                     value={formData.gender}
                     onChange={handleChange}
-                    className="w-full px-4 py-3 border border-neutral-200 dark:border-neutral-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 bg-white dark:bg-neutral-700 text-neutral-900 dark:text-neutral-100"
+                    className="w-full px-4 py-3 border border-neutral-200 dark:border-neutral-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 bg-neutral-100 dark:bg-neutral-700 text-neutral-900 dark:text-neutral-100"
                   >
                     {genderOptions.map((option) => (
                       <option key={option.value} value={option.value}>
@@ -309,11 +332,11 @@ const Register = () => {
 
                 {/* Date of Birth */}
                 <div>
-                  <label htmlFor="dateOfBirth" className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2">
+                  <label htmlFor="dateOfBirth" className="block text-sm font-medium text-neutral-900 dark:text-neutral-300 mb-2">
                     Date of Birth *
                   </label>
                   <div className="relative">
-                    <Calendar className="absolute left-3 top-3 h-5 w-5 text-neutral-400" />
+                    <Calendar className="absolute left-3 top-3 h-5 w-5 text-subtleAccent" />
                     <input
                       id="dateOfBirth"
                       name="dateOfBirth"
@@ -321,14 +344,14 @@ const Register = () => {
                       value={formData.dateOfBirth}
                       onChange={handleChange}
                       max={new Date().toISOString().split('T')[0]}
-                      className="w-full pl-10 pr-4 py-3 border border-neutral-200 dark:border-neutral-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 bg-white dark:bg-neutral-700 text-neutral-900 dark:text-neutral-100"
+                      className="w-full pl-10 pr-4 py-3 border border-neutral-200 dark:border-neutral-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 bg-neutral-100 dark:bg-neutral-700 text-neutral-900 dark:text-neutral-100"
                     />
                   </div>
                 </div>
 
                 {/* Age (Auto-calculated) */}
                 <div>
-                  <label htmlFor="age" className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2">
+                  <label htmlFor="age" className="block text-sm font-medium text-neutral-900 dark:text-neutral-300 mb-2">
                     Age
                   </label>
                   <input
@@ -337,7 +360,7 @@ const Register = () => {
                     type="number"
                     value={formData.age}
                     readOnly
-                    className="w-full px-4 py-3 border border-neutral-200 dark:border-neutral-600 rounded-lg bg-neutral-50 dark:bg-neutral-600 text-neutral-700 dark:text-neutral-300"
+                    className="w-full px-4 py-3 border border-neutral-200 dark:border-neutral-600 rounded-lg bg-neutral-200 dark:bg-neutral-600 text-neutral-700 dark:text-neutral-300"
                     placeholder="Auto-calculated from date of birth"
                   />
                 </div>
@@ -354,17 +377,17 @@ const Register = () => {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {/* Country */}
                 <div>
-                  <label htmlFor="country" className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2">
+                  <label htmlFor="country" className="block text-sm font-medium text-neutral-900 dark:text-neutral-300 mb-2">
                     Country *
                   </label>
                   <div className="relative">
-                    <Globe className="absolute left-3 top-3 h-5 w-5 text-neutral-400" />
+                    <Globe className="absolute left-3 top-3 h-5 w-5 text-subtleAccent" />
                     <select
                       id="country"
                       name="country"
                       value={formData.country}
                       onChange={handleChange}
-                      className="w-full pl-10 pr-4 py-3 border border-neutral-200 dark:border-neutral-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 bg-white dark:bg-neutral-700 text-neutral-900 dark:text-neutral-100"
+                      className="w-full pl-10 pr-4 py-3 border border-neutral-200 dark:border-neutral-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 bg-neutral-100 dark:bg-neutral-700 text-neutral-900 dark:text-neutral-100"
                     >
                       <option value="">Select Country</option>
                       {countries.map((country) => (
@@ -378,7 +401,7 @@ const Register = () => {
 
                 {/* City */}
                 <div>
-                  <label htmlFor="city" className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2">
+                  <label htmlFor="city" className="block text-sm font-medium text-neutral-900 dark:text-neutral-300 mb-2">
                     City *
                   </label>
                   <input
@@ -387,14 +410,14 @@ const Register = () => {
                     type="text"
                     value={formData.city}
                     onChange={handleChange}
-                    className="w-full px-4 py-3 border border-neutral-200 dark:border-neutral-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 bg-white dark:bg-neutral-700 text-neutral-900 dark:text-neutral-100"
+                    className="w-full px-4 py-3 border border-neutral-200 dark:border-neutral-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 bg-neutral-100 dark:bg-neutral-700 text-neutral-900 dark:text-neutral-100"
                     placeholder="Enter your city"
                   />
                 </div>
 
                 {/* State */}
                 <div>
-                  <label htmlFor="state" className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2">
+                  <label htmlFor="state" className="block text-sm font-medium text-neutral-900 dark:text-neutral-300 mb-2">
                     State/Province
                   </label>
                   <input
@@ -403,7 +426,7 @@ const Register = () => {
                     type="text"
                     value={formData.state}
                     onChange={handleChange}
-                    className="w-full px-4 py-3 border border-neutral-200 dark:border-neutral-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 bg-white dark:bg-neutral-700 text-neutral-900 dark:text-neutral-100"
+                    className="w-full px-4 py-3 border border-neutral-200 dark:border-neutral-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 bg-neutral-100 dark:bg-neutral-700 text-neutral-900 dark:text-neutral-100"
                     placeholder="Enter your state/province"
                   />
                 </div>
@@ -420,11 +443,11 @@ const Register = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Password */}
                 <div>
-                  <label htmlFor="password" className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2">
+                  <label htmlFor="password" className="block text-sm font-medium text-neutral-900 dark:text-neutral-300 mb-2">
                     Password *
                   </label>
                   <div className="relative">
-                    <Lock className="absolute left-3 top-3 h-5 w-5 text-neutral-400" />
+                    <Lock className="absolute left-3 top-3 h-5 w-5 text-subtleAccent" />
                     <input
                       id="password"
                       name="password"
@@ -432,7 +455,7 @@ const Register = () => {
                       autoComplete="new-password"
                       value={formData.password}
                       onChange={handleChange}
-                      className="w-full pl-10 pr-12 py-3 border border-neutral-200 dark:border-neutral-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 bg-white dark:bg-neutral-700 text-neutral-900 dark:text-neutral-100"
+                      className="w-full pl-10 pr-12 py-3 border border-neutral-200 dark:border-neutral-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 bg-neutral-100 dark:bg-neutral-700 text-neutral-900 dark:text-neutral-100"
                       placeholder="Create a password"
                     />
                     <button
@@ -450,11 +473,11 @@ const Register = () => {
 
                 {/* Confirm Password */}
                 <div>
-                  <label htmlFor="confirmPassword" className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2">
+                  <label htmlFor="confirmPassword" className="block text-sm font-medium text-neutral-900 dark:text-neutral-300 mb-2">
                     Confirm Password *
                   </label>
                   <div className="relative">
-                    <Lock className="absolute left-3 top-3 h-5 w-5 text-neutral-400" />
+                    <Lock className="absolute left-3 top-3 h-5 w-5 text-subtleAccent" />
                     <input
                       id="confirmPassword"
                       name="confirmPassword"
@@ -462,7 +485,7 @@ const Register = () => {
                       autoComplete="new-password"
                       value={formData.confirmPassword}
                       onChange={handleChange}
-                      className="w-full pl-10 pr-12 py-3 border border-neutral-200 dark:border-neutral-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 bg-white dark:bg-neutral-700 text-neutral-900 dark:text-neutral-100"
+                      className="w-full pl-10 pr-12 py-3 border border-neutral-200 dark:border-neutral-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 bg-neutral-100 dark:bg-neutral-700 text-neutral-900 dark:text-neutral-100"
                       placeholder="Confirm your password"
                     />
                     <button

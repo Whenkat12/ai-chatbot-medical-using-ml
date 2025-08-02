@@ -58,32 +58,25 @@ const Dashboard = () => {
       description: 'Ask MediGuide about your health',
       icon: MessageCircle,
       link: '/chat',
-      color: 'from-blue-500 to-blue-600',
-      bgColor: 'bg-blue-50 dark:bg-blue-900/20'
+      color: 'from-primary to-primary',
+      bgColor: 'bg-primary/10 dark:bg-primary/20'
     },
-    {
-      title: 'Check Symptoms',
-      description: 'Analyze your current symptoms',
-      icon: Activity,
-      link: '/symptoms',
-      color: 'from-green-500 to-green-600',
-      bgColor: 'bg-green-50 dark:bg-green-900/20'
-    },
+
     {
       title: 'Book Appointment',
       description: 'Schedule with a healthcare provider',
       icon: Calendar,
       link: '/appointments',
-      color: 'from-purple-500 to-purple-600',
-      bgColor: 'bg-purple-50 dark:bg-purple-900/20'
+      color: 'from-accent to-accent',
+      bgColor: 'bg-accent/10 dark:bg-accent/20'
     },
     {
       title: 'Manage Reminders',
       description: 'Set up medication reminders',
       icon: Pill,
       link: '/reminders',
-      color: 'from-teal-500 to-teal-600',
-      bgColor: 'bg-teal-50 dark:bg-teal-900/20'
+      color: 'from-primary to-primary',
+      bgColor: 'bg-primary/10 dark:bg-primary/20'
     }
   ];
 
@@ -122,9 +115,9 @@ const Dashboard = () => {
       value: stats.totalReminders.toString(),
       growth: 12.5,
       icon: Pill,
-      gradient: 'bg-gradient-to-br from-teal-400 via-teal-500 to-cyan-600',
-      hoverGradient: 'hover:from-teal-500 hover:via-teal-600 hover:to-cyan-700',
-      iconBg: 'bg-white/20 backdrop-blur-sm',
+      gradient: 'bg-gradient-to-br from-zenith-teal to-lavender-blue',
+      hoverGradient: 'hover:from-zenith-teal/80 hover:to-lavender-blue/80',
+      iconBg: 'bg-zenith-teal/20 dark:bg-zenith-teal/30 backdrop-blur-sm',
       link: '/reminders',
       subtitle: '2 active today'
     },
@@ -133,9 +126,9 @@ const Dashboard = () => {
       value: stats.upcomingAppointments.toString(),
       growth: 8.3,
       icon: Calendar,
-      gradient: 'bg-gradient-to-br from-purple-400 via-purple-500 to-indigo-600',
-      hoverGradient: 'hover:from-purple-500 hover:via-purple-600 hover:to-indigo-700',
-      iconBg: 'bg-white/20 backdrop-blur-sm',
+      gradient: 'bg-gradient-to-br from-lavender-blue to-zenith-teal',
+      hoverGradient: 'hover:from-lavender-blue/80 hover:to-zenith-teal/80',
+      iconBg: 'bg-lavender-blue/20 dark:bg-lavender-blue/30 backdrop-blur-sm',
       link: '/appointment-history',
       subtitle: 'Next: Tomorrow 2PM'
     },
@@ -144,9 +137,9 @@ const Dashboard = () => {
       value: stats.lastChatActivity,
       growth: 15.2,
       icon: MessageCircle,
-      gradient: 'bg-gradient-to-br from-blue-400 via-blue-500 to-sky-600',
-      hoverGradient: 'hover:from-blue-500 hover:via-blue-600 hover:to-sky-700',
-      iconBg: 'bg-white/20 backdrop-blur-sm',
+      gradient: 'bg-gradient-to-br from-zenith-teal to-accent',
+      hoverGradient: 'hover:from-zenith-teal/80 hover:to-accent/80',
+      iconBg: 'bg-zenith-teal/20 dark:bg-zenith-teal/30 backdrop-blur-sm',
       link: '/chat-history',
       subtitle: 'AI available 24/7'
     },
@@ -155,35 +148,35 @@ const Dashboard = () => {
       value: `${stats.healthScore}%`,
       growth: 5.1,
       icon: Heart,
-      gradient: 'bg-gradient-to-br from-emerald-400 via-green-500 to-teal-600',
-      hoverGradient: 'hover:from-emerald-500 hover:via-green-600 hover:to-teal-700',
-      iconBg: 'bg-white/20 backdrop-blur-sm',
+      gradient: 'bg-gradient-to-br from-accent to-zenith-teal',
+      hoverGradient: 'hover:from-accent/80 hover:to-zenith-teal/80',
+      iconBg: 'bg-accent/20 dark:bg-accent/30 backdrop-blur-sm',
       link: '/profile',
       subtitle: 'Excellent'
     }
   ];
 
   return (
-    <div className="max-w-7xl mx-auto space-y-8">
+    <div className="max-w-7xl mx-auto space-y-10 bg-neutral-100 min-h-screen px-4 md:px-8 py-8">
       {/* Welcome Header */}
       <motion.div 
-        className="bg-gradient-to-r from-primary-600 to-success-600 rounded-2xl p-8 text-white shadow-xl"
+        className="bg-primary rounded-2xl px-6 md:px-12 py-8 text-white shadow-lg relative overflow-hidden border border-primary"
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.5 }}
       >
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-6">
           <div>
-            <h1 className="text-3xl md:text-4xl font-bold mb-2">
+            <h1 className="text-3xl md:text-4xl font-bold text-white mb-2">
               {getGreeting()}, {user?.name}! 👋
             </h1>
-            <p className="text-xl opacity-90">
+            <p className="text-base md:text-lg text-neutral-100 mb-2">
               Welcome back to your health dashboard
             </p>
           </div>
           <div className="hidden md:block">
-            <div className="bg-white/20 backdrop-blur-sm rounded-xl p-4">
-              <Heart className="h-12 w-12 text-white animate-pulse-soft" />
+            <div className="bg-white rounded-xl p-4 border border-neutral-200 shadow">
+              <Heart className="h-12 w-12 text-accent animate-pulse-soft" />
             </div>
           </div>
         </div>
@@ -191,7 +184,7 @@ const Dashboard = () => {
 
       {/* Stats Overview - Now with Attractive Gradient Colors */}
       <motion.div 
-        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
+        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-8"
         variants={containerVariants}
         initial="hidden"
         animate="visible"
@@ -205,30 +198,30 @@ const Dashboard = () => {
             <motion.div key={index} variants={itemVariants}>
               <Link
                 to={stat.link}
-                className={`group block ${stat.gradient} ${stat.hoverGradient} rounded-2xl p-6 shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105 cursor-pointer text-white border border-white/20 hover:border-white/30`}
+                className={`group block bg-white rounded-2xl p-6 shadow hover:shadow-lg hover:scale-105 transition duration-300 ease-in-out cursor-pointer text-neutral-900 border border-neutral-200 relative overflow-hidden`}
               >
                 <div className="flex items-center justify-between mb-4">
-                  <div className={`p-3 rounded-xl ${stat.iconBg} group-hover:scale-110 transition-transform duration-300`}>
-                    <Icon className="h-6 w-6 text-white" />
+                  <div className="p-3 rounded-xl bg-neutral-100 group-hover:scale-110 transition-transform duration-300 border border-neutral-200">
+                    <Icon className="h-6 w-6 text-accent" />
                   </div>
-                  <div className={`flex items-center space-x-1 text-sm font-medium bg-white/20 backdrop-blur-sm px-2 py-1 rounded-full`}>
-                    <TrendIcon className="h-3 w-3" />
+                  <div className="flex items-center space-x-1 text-xs font-medium bg-neutral-100 px-2 py-1 rounded-full text-primary">
+                    <TrendIcon className="h-3 w-3 text-accent" />
                     <span>{Math.abs(stat.growth)}%</span>
                   </div>
                 </div>
                 
                 <div>
-                  <p className="text-sm font-medium text-white/80 mb-1 group-hover:text-white transition-colors duration-200">
+                  <p className="text-base font-bold text-primary mb-1 group-hover:text-accent transition-colors duration-300">
                     {stat.title}
                   </p>
-                  <p className="text-3xl font-bold text-white mb-2">
+                  <p className="text-2xl md:text-3xl font-bold text-neutral-900 mb-2">
                     {stat.value}
                   </p>
                   <div className="flex items-center justify-between">
-                    <span className="text-xs text-white/70 bg-white/10 backdrop-blur-sm px-2 py-1 rounded-full">
+                    <span className="text-xs text-neutral-500 bg-neutral-100 px-2 py-1 rounded-full">
                       {stat.subtitle}
                     </span>
-                    <ArrowRight className="h-4 w-4 text-white/70 group-hover:text-white group-hover:translate-x-1 transition-all duration-200" />
+                    <ArrowRight className="h-4 w-4 text-accent group-hover:text-primary group-hover:translate-x-1 transition-all duration-300" />
                   </div>
                 </div>
               </Link>
@@ -245,10 +238,10 @@ const Dashboard = () => {
           initial="hidden"
           animate="visible"
         >
-          <div className="bg-white dark:bg-neutral-800 rounded-xl p-6 shadow-lg border border-neutral-200 dark:border-neutral-700">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xl font-bold text-neutral-900 dark:text-white">Quick Actions</h2>
-              <Plus className="h-5 w-5 text-neutral-400" />
+          <div className="bg-white rounded-2xl p-4 md:p-6 shadow border border-neutral-200 flex flex-col gap-4">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xl md:text-2xl font-bold text-primary">Quick Actions</h2>
+              <Plus className="h-5 w-5 text-accent" />
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -258,21 +251,21 @@ const Dashboard = () => {
                   <motion.div key={index} variants={itemVariants}>
                     <Link
                       to={action.link}
-                      className="group block p-4 rounded-xl border-2 border-neutral-200 dark:border-neutral-700 hover:border-primary-300 dark:hover:border-primary-600 transition-all duration-300 hover:shadow-lg"
+                      className="group block p-4 rounded-xl border border-neutral-200 hover:border-accent transition duration-300 ease-in-out hover:shadow-lg hover:scale-105 bg-neutral-100"
                     >
                       <div className="flex items-center space-x-4">
-                        <div className={`p-3 rounded-xl ${action.bgColor} group-hover:scale-110 transition-transform duration-300`}>
-                          <Icon className="h-6 w-6 text-primary-600 dark:text-primary-400" />
+                        <div className={`p-3 rounded-xl ${action.bgColor} group-hover:bg-primary/10 group-hover:scale-110 transition-transform duration-300 border border-neutral-200 bg-neutral-100"`}>
+                          <Icon className="h-6 w-6 text-primary" />
                         </div>
                         <div className="flex-1">
-                          <h3 className="font-semibold text-neutral-900 dark:text-white group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors duration-200">
+                          <h3 className="font-semibold text-primary group-hover:text-accent transition-colors duration-300">
                             {action.title}
                           </h3>
-                          <p className="text-sm text-neutral-600 dark:text-neutral-400">
+                          <p className="text-base text-neutral-700">
                             {action.description}
                           </p>
                         </div>
-                        <ArrowRight className="h-5 w-5 text-neutral-400 group-hover:text-primary-600 dark:group-hover:text-primary-400 group-hover:translate-x-1 transition-all duration-200" />
+                        <ArrowRight className="h-5 w-5 text-accent group-hover:text-primary group-hover:translate-x-1 transition-all duration-300" />
                       </div>
                     </Link>
                   </motion.div>
@@ -289,12 +282,12 @@ const Dashboard = () => {
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.5, delay: 0.2 }}
         >
-          <div className="bg-white dark:bg-neutral-800 rounded-xl p-6 shadow-lg border border-neutral-200 dark:border-neutral-700">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xl font-bold text-neutral-900 dark:text-white">Recent Activity</h2>
+          <div className="bg-neutral-100 rounded-2xl p-4 md:p-6 shadow border-l-4 border-primary flex flex-col gap-4">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xl md:text-2xl font-bold text-primary">Recent Activity</h2>
               <Link 
                 to="/chat-history" 
-                className="text-sm text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 font-medium"
+                className="text-sm text-accent hover:text-primary font-medium"
               >
                 View All
               </Link>
@@ -304,15 +297,15 @@ const Dashboard = () => {
               {recentActivity.map((activity) => {
                 const Icon = activity.icon;
                 return (
-                  <div key={activity.id} className="flex items-start space-x-3 p-3 rounded-lg hover:bg-neutral-50 dark:hover:bg-neutral-700/50 transition-colors duration-200">
-                    <div className="bg-neutral-100 dark:bg-neutral-700 p-2 rounded-lg">
-                      <Icon className={`h-4 w-4 ${activity.color}`} />
+                  <div key={activity.id} className="flex items-start space-x-3 p-3 rounded-xl bg-white hover:bg-neutral-100 transition-colors duration-300 border-l-4 border-primary">
+                    <div className="bg-accent/20 p-2 rounded-xl border border-neutral-200">
+                      <Icon className={`h-4 w-4 text-accent`} />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-neutral-900 dark:text-white truncate">
+                      <p className="text-base font-medium text-neutral-900 truncate">
                         {activity.title}
                       </p>
-                      <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                      <p className="text-sm text-neutral-500">
                         {activity.time}
                       </p>
                     </div>
@@ -326,18 +319,18 @@ const Dashboard = () => {
 
       {/* Health Tips */}
       <motion.div 
-        className="bg-gradient-to-r from-green-50 to-blue-50 dark:from-green-900/20 dark:to-blue-900/20 rounded-xl p-6 border border-green-200 dark:border-green-800"
+        className="bg-white rounded-2xl p-4 md:p-6 border border-neutral-200 shadow"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.4 }}
       >
         <div className="flex items-center space-x-3 mb-4">
-          <div className="bg-green-100 dark:bg-green-900/30 p-2 rounded-lg">
-            <Heart className="h-5 w-5 text-green-600 dark:text-green-400" />
+          <div className="bg-accent/20 p-2 rounded-xl border border-neutral-200">
+            <Heart className="h-5 w-5 text-accent" />
           </div>
-          <h3 className="text-lg font-semibold text-neutral-900 dark:text-white">Today's Health Tip</h3>
+          <h3 className="text-xl md:text-2xl font-bold text-primary">Today's Health Tip</h3>
         </div>
-        <p className="text-neutral-700 dark:text-neutral-300">
+        <p className="text-base text-neutral-700">
           Remember to stay hydrated! Aim for 8 glasses of water throughout the day to maintain optimal health and energy levels.
         </p>
       </motion.div>

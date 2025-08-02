@@ -1,8 +1,70 @@
 import React, { useState } from 'react';
-import { Pill, Clock, Calendar, Edit2, Trash2, Bell, BellOff } from 'lucide-react';
+import { Pill, Clock, Calendar, Edit2, Trash2, Bell, BellOff, CheckCircle, AlertCircle } from 'lucide-react';
+import { toast } from 'react-toastify';
 
 const ReminderList = ({ reminders, onEdit, onDelete, onToggle }) => {
   const [filter, setFilter] = useState('all');
+  const [loadingActions, setLoadingActions] = useState({});
+
+  const handleTakeMedication = async (reminderId) => {
+    setLoadingActions(prev => ({ ...prev, [reminderId]: true }));
+    
+    try {
+      const response = await fetch('http://localhost:8000/api/reminders/mark-taken', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        },
+        body: JSON.stringify({
+          reminderId: reminderId,
+          action: 'take'
+        })
+      });
+
+      if (response.ok) {
+        toast.success('Medication marked as taken!');
+        // Refresh reminders or update local state
+      } else {
+        toast.error('Failed to mark medication as taken');
+      }
+    } catch (error) {
+      console.error('Error marking medication as taken:', error);
+      toast.error('Failed to mark medication as taken');
+    } finally {
+      setLoadingActions(prev => ({ ...prev, [reminderId]: false }));
+    }
+  };
+
+  const handleSnoozeReminder = async (reminderId) => {
+    setLoadingActions(prev => ({ ...prev, [reminderId]: true }));
+    
+    try {
+      const response = await fetch('http://localhost:8000/api/reminders/snooze', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        },
+        body: JSON.stringify({
+          reminderId: reminderId,
+          action: 'snooze',
+          snoozeMinutes: 15
+        })
+      });
+
+      if (response.ok) {
+        toast.success('Reminder snoozed for 15 minutes');
+      } else {
+        toast.error('Failed to snooze reminder');
+      }
+    } catch (error) {
+      console.error('Error snoozing reminder:', error);
+      toast.error('Failed to snooze reminder');
+    } finally {
+      setLoadingActions(prev => ({ ...prev, [reminderId]: false }));
+    }
+  };
 
   const filteredReminders = reminders.filter(reminder => {
     if (filter === 'active') return reminder.isActive !== false;
@@ -41,17 +103,58 @@ const ReminderList = ({ reminders, onEdit, onDelete, onToggle }) => {
 
   const isExpired = (endDate) => {
     if (!endDate) return false;
-    return new Date(endDate) < new Date();
+    const endDateTime = new Date(endDate);
+    const now = new Date();
+    
+    // If end date is in the future, it's not expired
+    if (endDateTime > now) return false;
+    
+    // If end date is today, check if the time has passed
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const endDateOnly = new Date(endDate);
+    endDateOnly.setHours(0, 0, 0, 0);
+    
+    // If end date is today, it's not expired until the end of the day
+    if (endDateOnly.getTime() === today.getTime()) {
+      return false; // Don't mark as expired on the end date
+    }
+    
+    // Only mark as expired if end date has completely passed
+    return endDateTime < now;
+  };
+
+  const isDue = (reminder) => {
+    if (!reminder.isActive) return false;
+    
+    const now = new Date();
+    const times = reminder.times || [];
+    
+    for (const time of times) {
+      const [hours, minutes] = time.split(':');
+      const reminderTime = new Date();
+      reminderTime.setHours(parseInt(hours), parseInt(minutes), 0, 0);
+      
+      // Check if it's within 30 minutes of the scheduled time
+      const timeDiff = Math.abs(reminderTime.getTime() - now.getTime());
+      const thirtyMinutes = 30 * 60 * 1000;
+      
+      if (timeDiff <= thirtyMinutes) {
+        return true;
+      }
+    }
+    
+    return false;
   };
 
   if (reminders.length === 0) {
     return (
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8 text-center">
-        <div className="bg-gray-100 p-4 rounded-full w-16 h-16 mx-auto mb-4 flex items-center justify-center">
-          <Pill className="h-8 w-8 text-gray-400" />
+        <div className="bg-neutral-200 p-4 rounded-full w-16 h-16 mx-auto mb-4 flex items-center justify-center">
+          <Pill className="h-8 w-8 text-subtleAccent" />
         </div>
-        <h3 className="text-lg font-semibold text-gray-800 mb-2">No Reminders Yet</h3>
-        <p className="text-gray-600">
+        <h3 className="text-lg font-semibold text-neutral-900 mb-2">No Reminders Yet</h3>
+        <p className="text-subtleAccent">
           Create your first medication reminder to get started with tracking your health routine.
         </p>
       </div>
@@ -162,6 +265,36 @@ const ReminderList = ({ reminders, onEdit, onDelete, onToggle }) => {
                     <p className="text-sm text-orange-800 font-medium">
                       This reminder has expired and is no longer active.
                     </p>
+                  </div>
+                )}
+
+                {isDue(reminder) && reminder.isActive && (
+                  <div className="bg-green-100 border border-green-200 rounded-lg p-3 mb-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-2">
+                        <AlertCircle className="h-5 w-5 text-green-600" />
+                        <p className="text-sm text-green-800 font-medium">
+                          Time to take your medication!
+                        </p>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <button
+                          onClick={() => handleTakeMedication(reminder.id)}
+                          disabled={loadingActions[reminder.id]}
+                          className="bg-green-600 text-white px-3 py-1 rounded-md text-sm font-medium hover:bg-green-700 disabled:opacity-50 transition-colors duration-200 flex items-center space-x-1"
+                        >
+                          <CheckCircle className="h-4 w-4" />
+                          <span>Take Now</span>
+                        </button>
+                        <button
+                          onClick={() => handleSnoozeReminder(reminder.id)}
+                          disabled={loadingActions[reminder.id]}
+                          className="bg-gray-600 text-white px-3 py-1 rounded-md text-sm font-medium hover:bg-gray-700 disabled:opacity-50 transition-colors duration-200"
+                        >
+                          Snooze
+                        </button>
+                      </div>
+                    </div>
                   </div>
                 )}
               </div>

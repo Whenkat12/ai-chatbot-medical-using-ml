@@ -78,6 +78,29 @@ export const AuthProvider = ({ children }) => {
     setIsAuthenticated(false);
   };
 
+  const handleGoogleLogin = async (googleUser) => {
+    try {
+      setIsLoading(true);
+      
+      // Store Google user data
+      localStorage.setItem('mediguide_token', googleUser.token || 'google_demo_token');
+      localStorage.setItem('mediguide_user', JSON.stringify(googleUser));
+      
+      setToken(googleUser.token || 'google_demo_token');
+      setUser(googleUser);
+      setIsAuthenticated(true);
+      
+      toast.success('Google login successful!');
+      return { success: true };
+    } catch (error) {
+      console.error('Google login error:', error);
+      toast.error('Google login failed. Please try again.');
+      return { success: false, error: 'Google login failed' };
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const value = {
     user,
     token,
@@ -85,7 +108,8 @@ export const AuthProvider = ({ children }) => {
     isLoading,
     login,
     register,
-    logout
+    logout,
+    handleGoogleLogin
   };
 
   return (

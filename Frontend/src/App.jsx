@@ -1,5 +1,6 @@
-import React, { Component } from 'react';
+import React, { Component, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import notificationService from './services/notificationService';
 import { AuthProvider } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -16,7 +17,7 @@ import ChatHistory from './pages/ChatHistory';
 import AppointmentHistory from './pages/AppointmentHistory';
 import EditReminders from './pages/EditReminders';
 import Settings from './pages/Settings';
-import SymptomChecker from './pages/SymptomChecker';
+
 import Appointments from './pages/Appointments';
 import Reminders from './pages/Reminders';
 import AboutUs from './pages/AboutUs';
@@ -47,6 +48,17 @@ class ErrorBoundary extends Component {
 }
 
 function App() {
+  // Initialize notification service on app start
+  useEffect(() => {
+    notificationService.initialize().then(success => {
+      if (success) {
+        console.log('Notification service initialized successfully');
+      } else {
+        console.warn('Notification service initialization failed');
+      }
+    });
+  }, []);
+
   return (
     <ErrorBoundary>
       <ThemeProvider>
@@ -100,14 +112,7 @@ function App() {
                       </ProtectedRoute>
                     } 
                   />
-                  <Route 
-                    path="/symptoms" 
-                    element={
-                      <ProtectedRoute>
-                        <SymptomChecker />
-                      </ProtectedRoute>
-                    } 
-                  />
+
                   <Route 
                     path="/appointments" 
                     element={

@@ -193,7 +193,7 @@ const AdminDashboard = () => {
     <div className="max-w-7xl mx-auto space-y-8">
       {/* Header */}
       <motion.div 
-        className="bg-gradient-to-r from-primary-600 to-success-600 rounded-2xl p-8 text-white shadow-xl"
+        className="bg-gradient-to-r from-primary to-success-500 rounded-2xl p-8 text-white shadow-xl"
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.5 }}
@@ -208,7 +208,7 @@ const AdminDashboard = () => {
             </p>
           </div>
           <div className="hidden md:block">
-            <div className="bg-white/20 backdrop-blur-sm rounded-xl p-4">
+            <div className="bg-neutral-100/20 backdrop-blur-sm rounded-xl p-4">
               <Shield className="h-12 w-12 text-white animate-pulse-soft" />
             </div>
           </div>
@@ -217,7 +217,7 @@ const AdminDashboard = () => {
 
       {/* Time Range Selector */}
       <motion.div 
-        className="bg-white dark:bg-neutral-800 rounded-xl p-6 shadow-lg border border-neutral-200 dark:border-neutral-700"
+        className="bg-neutral-100 dark:bg-neutral-800 rounded-xl p-6 shadow-lg border border-neutral-200 dark:border-neutral-700"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.1 }}
@@ -231,8 +231,8 @@ const AdminDashboard = () => {
                 onClick={() => setTimeRange(range)}
                 className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
                   timeRange === range
-                    ? 'bg-primary-600 text-white shadow-lg'
-                    : 'bg-neutral-100 dark:bg-neutral-700 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-600'
+                    ? 'bg-primary text-white shadow-lg'
+                    : 'bg-neutral-200 dark:bg-neutral-700 text-subtleAccent dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-600'
                 }`}
               >
                 {range}
@@ -258,14 +258,14 @@ const AdminDashboard = () => {
             <motion.div 
               key={index}
               variants={itemVariants}
-              className="bg-white dark:bg-neutral-800 rounded-xl p-6 shadow-lg border border-neutral-200 dark:border-neutral-700 hover:shadow-xl transition-all duration-300"
+              className="bg-neutral-100 dark:bg-neutral-800 rounded-xl p-6 shadow-lg border border-neutral-200 dark:border-neutral-700 hover:shadow-xl transition-all duration-300"
             >
               <div className="flex items-center justify-between mb-4">
-                <div className={`p-3 rounded-xl ${stat.bgColor}`}>
+                <div className="p-3 rounded-xl bg-gradient-to-br from-primary/10 to-accent/10 dark:from-primary/20 dark:to-accent/20">
                   <Icon className="h-6 w-6 text-primary-600 dark:text-primary-400" />
                 </div>
                 <div className={`flex items-center space-x-1 text-sm font-medium ${
-                  isPositive ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'
+                  isPositive ? 'text-success dark:text-success-400' : 'text-red-600 dark:text-red-400'
                 }`}>
                   <TrendIcon className="h-4 w-4" />
                   <span>{Math.abs(stat.growth)}%</span>
@@ -273,7 +273,7 @@ const AdminDashboard = () => {
               </div>
               
               <div>
-                <p className="text-sm font-medium text-neutral-600 dark:text-neutral-400 mb-1">
+                <p className="text-sm font-medium text-subtleAccent dark:text-neutral-400 mb-1">
                   {stat.title}
                 </p>
                 <p className="text-3xl font-bold text-neutral-900 dark:text-white">
@@ -289,14 +289,14 @@ const AdminDashboard = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* User Activity Chart */}
         <motion.div 
-          className="bg-white dark:bg-neutral-800 rounded-xl p-6 shadow-lg border border-neutral-200 dark:border-neutral-700"
+          className="bg-neutral-100 dark:bg-neutral-800 rounded-xl p-6 shadow-lg border border-neutral-200 dark:border-neutral-700"
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.5, delay: 0.2 }}
         >
           <div className="flex items-center justify-between mb-6">
             <h3 className="text-lg font-bold text-neutral-900 dark:text-white">User Activity</h3>
-            <div className="flex items-center space-x-2 text-sm text-neutral-600 dark:text-neutral-400">
+            <div className="flex items-center space-x-2 text-sm text-subtleAccent dark:text-neutral-400">
               <Clock className="h-4 w-4" />
               <span>Last 7 days</span>
             </div>
@@ -308,14 +308,14 @@ const AdminDashboard = () => {
 
         {/* Chat Volume Chart */}
         <motion.div 
-          className="bg-white dark:bg-neutral-800 rounded-xl p-6 shadow-lg border border-neutral-200 dark:border-neutral-700"
+          className="bg-neutral-100 dark:bg-neutral-800 rounded-xl p-6 shadow-lg border border-neutral-200 dark:border-neutral-700"
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.5, delay: 0.3 }}
         >
           <div className="flex items-center justify-between mb-6">
             <h3 className="text-lg font-bold text-neutral-900 dark:text-white">Chat Volume by Hour</h3>
-            <div className="flex items-center space-x-2 text-sm text-neutral-600 dark:text-neutral-400">
+            <div className="flex items-center space-x-2 text-sm text-subtleAccent dark:text-neutral-400">
               <Zap className="h-4 w-4" />
               <span>Today</span>
             </div>
@@ -330,7 +330,7 @@ const AdminDashboard = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Feature Usage */}
         <motion.div 
-          className="lg:col-span-1 bg-white dark:bg-neutral-800 rounded-xl p-6 shadow-lg border border-neutral-200 dark:border-neutral-700"
+          className="lg:col-span-1 bg-neutral-100 dark:bg-neutral-800 rounded-xl p-6 shadow-lg border border-neutral-200 dark:border-neutral-700"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.4 }}
@@ -343,7 +343,7 @@ const AdminDashboard = () => {
 
         {/* System Health */}
         <motion.div 
-          className="lg:col-span-2 bg-white dark:bg-neutral-800 rounded-xl p-6 shadow-lg border border-neutral-200 dark:border-neutral-700"
+          className="lg:col-span-2 bg-neutral-100 dark:bg-neutral-800 rounded-xl p-6 shadow-lg border border-neutral-200 dark:border-neutral-700"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.5 }}
@@ -359,9 +359,9 @@ const AdminDashboard = () => {
               { label: 'Active Connections', value: '2,341', status: 'normal', color: 'blue' },
               { label: 'Memory Usage', value: '68%', status: 'normal', color: 'yellow' }
             ].map((metric, index) => (
-              <div key={index} className="bg-neutral-50 dark:bg-neutral-700/50 rounded-lg p-4">
+              <div key={index} className="bg-neutral-200 dark:bg-neutral-700/50 rounded-lg p-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium text-neutral-600 dark:text-neutral-400">
+                  <span className="text-sm font-medium text-subtleAccent dark:text-neutral-400">
                     {metric.label}
                   </span>
                   <div className={`w-3 h-3 rounded-full ${
@@ -373,7 +373,7 @@ const AdminDashboard = () => {
                 <div className="text-2xl font-bold text-neutral-900 dark:text-white mt-1">
                   {metric.value}
                 </div>
-                <div className="text-xs text-neutral-500 dark:text-neutral-400 capitalize">
+                <div className="text-xs text-subtleAccent dark:text-neutral-400 capitalize">
                   {metric.status}
                 </div>
               </div>
@@ -384,7 +384,7 @@ const AdminDashboard = () => {
 
       {/* Recent Activity */}
       <motion.div 
-        className="bg-white dark:bg-neutral-800 rounded-xl p-6 shadow-lg border border-neutral-200 dark:border-neutral-700"
+        className="bg-neutral-100 dark:bg-neutral-800 rounded-xl p-6 shadow-lg border border-neutral-200 dark:border-neutral-700"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.6 }}
@@ -407,8 +407,8 @@ const AdminDashboard = () => {
                 activity.type === 'system' ? 'bg-green-500' : 'bg-teal-500'
               }`}></div>
               <div className="flex-1">
-                <p className="text-sm text-neutral-900 dark:text-white">{activity.event}</p>
-                <p className="text-xs text-neutral-500 dark:text-neutral-400">{activity.time}</p>
+            <p className="text-sm text-neutral-900 dark:text-white">{activity.event}</p>
+            <p className="text-xs text-subtleAccent dark:text-neutral-400">{activity.time}</p>
               </div>
             </div>
           ))}

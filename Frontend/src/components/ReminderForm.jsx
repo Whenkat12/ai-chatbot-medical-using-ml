@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
-import { Pill, Clock, Calendar, Plus, Loader2, CheckCircle } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { toast } from 'react-toastify';
+import { Pill, Clock, Calendar, Plus, Loader2, CheckCircle, Bell } from 'lucide-react';
+import notificationService from '../services/notificationService';
 
 const ReminderForm = ({ onReminderAdded }) => {
   const [formData, setFormData] = useState({
@@ -75,89 +77,142 @@ const ReminderForm = ({ onReminderAdded }) => {
     }
   };
 
+  // Initialize notification service on mount
+  useEffect(() => {
+    notificationService.initialize().then(success => {
+      if (success) {
+        console.log('Notification service initialized');
+      } else {
+        toast.warn('Enable browser notifications to receive medication reminders!');
+      }
+    });
+  }, []);
+
+  // Helper to schedule notifications using the notification service
+  const scheduleNotification = (reminder) => {
+    if (!notificationService.isNotificationEnabled()) {
+      toast.warn('Enable browser notifications to receive medication reminders!');
+      return;
+    }
+    
+    // Schedule recurring notifications
+    notificationService.scheduleRecurringNotification(reminder);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsLoading(true);
 
     try {
-      // Simulate API call
-      setTimeout(() => {
-        const newReminder = {
-          id: Date.now(),
-          ...formData,
-          times: formData.times.filter(time => time.trim() !== ''),
-          createdAt: new Date().toISOString()
-        };
-        
-        onReminderAdded && onReminderAdded(newReminder);
-        setSuccess(true);
-        setIsLoading(false);
+      // Create reminder data
+      const reminderData = {
+        title: formData.medicineName,
+        time: formData.startDate + 'T' + formData.times[0] + ':00Z', // Convert to ISO format
+        dosage: formData.dosage,
+        frequency: formData.frequency,
+        times: formData.times.filter(time => time.trim() !== ''),
+        startDate: formData.startDate,
+        endDate: formData.endDate,
+        notes: formData.notes
+      };
 
-        // Reset form
-        setTimeout(() => {
-          setFormData({
-            medicineName: '',
-            dosage: '',
-            frequency: '',
-            times: [''],
-            startDate: '',
-            endDate: '',
-            notes: ''
-          });
-          setSuccess(false);
-        }, 2000);
-      }, 1000);
+      // Send to backend for email/SMS notifications
+      try {
+        const response = await fetch('http://localhost:8000/api/reminders', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('token')}` // Add auth token
+          },
+          body: JSON.stringify(reminderData)
+        });
+
+        if (response.ok) {
+          console.log('Reminder sent to backend for notifications');
+        } else {
+          console.warn('Backend notification setup failed, using local notifications only');
+        }
+      } catch (backendError) {
+        console.warn('Backend unavailable, using local notifications only:', backendError);
+      }
+
+      // Create local reminder for UI
+      const newReminder = {
+        id: Date.now(),
+        ...formData,
+        times: formData.times.filter(time => time.trim() !== ''),
+        createdAt: new Date().toISOString()
+      };
+      
+      // Schedule local notification as fallback
+      scheduleNotification(newReminder);
+      onReminderAdded && onReminderAdded(newReminder);
+      setSuccess(true);
+      setIsLoading(false);
+
+      // Reset form
+      setTimeout(() => {
+        setFormData({
+          medicineName: '',
+          dosage: '',
+          frequency: '',
+          times: [''],
+          startDate: '',
+          endDate: '',
+          notes: ''
+        });
+        setSuccess(false);
+      }, 2000);
     } catch (error) {
       console.error('Error creating reminder:', error);
-    } finally {
       setIsLoading(false);
     }
   };
 
   if (success) {
     return (
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8 text-center">
-        <CheckCircle className="h-12 w-12 text-green-500 mx-auto mb-4" />
-        <h3 className="text-lg font-semibold text-gray-800 mb-2">Reminder Created!</h3>
-        <p className="text-gray-600">Your medication reminder has been set up successfully.</p>
+      <div className="bg-neutral-100 rounded-xl shadow-sm border border-neutral-200 p-8 text-center">
+        <CheckCircle className="h-12 w-12 text-success-500 mx-auto mb-4" />
+        <h3 className="text-lg font-semibold text-neutral-900 mb-2">Reminder Created!</h3>
+        <p className="text-subtleAccent">Your medication reminder has been set up successfully.</p>
       </div>
     );
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+    <div className="bg-neutral-100 rounded-xl shadow-sm border border-neutral-200 p-6">
       <div className="flex items-center space-x-3 mb-6">
-        <div className="bg-teal-100 p-2 rounded-lg">
-          <Plus className="h-6 w-6 text-teal-600" />
+        <div className="bg-primary p-2 rounded-lg">
+          <Plus className="h-6 w-6 text-white" />
         </div>
         <div>
-          <h3 className="text-xl font-bold text-gray-800">Add New Reminder</h3>
-          <p className="text-gray-600">Set up a medication reminder schedule</p>
+          <h3 className="text-xl font-bold text-neutral-900">Add New Reminder</h3>
+          <p className="text-subtleAccent">Set up a medication reminder schedule</p>
         </div>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-neutral-900 mb-2">
               Medicine Name *
             </label>
             <div className="relative">
-              <Pill className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
+              <Pill className="absolute left-3 top-3 h-5 w-5 text-subtleAccent" />
               <input
                 type="text"
                 name="medicineName"
                 value={formData.medicineName}
                 onChange={handleChange}
                 required
-                className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all duration-200"
+                className="w-full pl-10 pr-4 py-3 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
                 placeholder="e.g., Aspirin, Vitamin D"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-neutral-900 mb-2">
               Dosage *
             </label>
             <input
@@ -166,14 +221,14 @@ const ReminderForm = ({ onReminderAdded }) => {
               value={formData.dosage}
               onChange={handleChange}
               required
-              className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all duration-200"
+              className="w-full px-4 py-3 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
               placeholder="e.g., 100mg, 1 tablet, 2 capsules"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label className="block text-sm font-medium text-neutral-900 mb-2">
             Frequency *
           </label>
           <select
@@ -181,7 +236,7 @@ const ReminderForm = ({ onReminderAdded }) => {
             value={formData.frequency}
             onChange={handleChange}
             required
-            className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all duration-200"
+          className="w-full px-4 py-3 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
           >
             <option value="">Select frequency</option>
             {frequencies.map((freq) => (
@@ -194,27 +249,27 @@ const ReminderForm = ({ onReminderAdded }) => {
 
         {formData.frequency && (
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-3">
+            <label className="block text-sm font-medium text-neutral-900 mb-3">
               Reminder Times *
             </label>
             <div className="space-y-3">
               {formData.times.map((time, index) => (
                 <div key={index} className="flex items-center space-x-3">
                   <div className="flex-1 relative">
-                    <Clock className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
+                    <Clock className="absolute left-3 top-3 h-5 w-5 text-subtleAccent" />
                     <input
                       type="time"
                       value={time}
                       onChange={(e) => updateTime(index, e.target.value)}
                       required
-                      className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all duration-200"
+                      className="w-full pl-10 pr-4 py-3 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
                     />
                   </div>
                   {formData.frequency === 'custom' && formData.times.length > 1 && (
                     <button
                       type="button"
                       onClick={() => removeTime(index)}
-                      className="p-2 text-red-500 hover:bg-red-50 rounded-lg transition-colors duration-200"
+                    className="p-2 text-accent hover:bg-accent/10 rounded-lg transition-colors duration-200"
                     >
                       ×
                     </button>
@@ -227,7 +282,7 @@ const ReminderForm = ({ onReminderAdded }) => {
               <button
                 type="button"
                 onClick={addTime}
-                className="mt-3 flex items-center space-x-2 text-teal-600 hover:text-teal-700 transition-colors duration-200"
+                className="mt-3 flex items-center space-x-2 text-primary hover:text-primary/80 transition-colors duration-200"
               >
                 <Plus className="h-4 w-4" />
                 <span className="text-sm font-medium">Add another time</span>
@@ -238,11 +293,11 @@ const ReminderForm = ({ onReminderAdded }) => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-neutral-900 mb-2">
               Start Date *
             </label>
             <div className="relative">
-              <Calendar className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
+              <Calendar className="absolute left-3 top-3 h-5 w-5 text-subtleAccent" />
               <input
                 type="date"
                 name="startDate"
@@ -250,31 +305,31 @@ const ReminderForm = ({ onReminderAdded }) => {
                 onChange={handleChange}
                 required
                 min={new Date().toISOString().split('T')[0]}
-                className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all duration-200"
+                className="w-full pl-10 pr-4 py-3 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-neutral-900 mb-2">
               End Date (Optional)
             </label>
             <div className="relative">
-              <Calendar className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
+              <Calendar className="absolute left-3 top-3 h-5 w-5 text-subtleAccent" />
               <input
                 type="date"
                 name="endDate"
                 value={formData.endDate}
                 onChange={handleChange}
                 min={formData.startDate || new Date().toISOString().split('T')[0]}
-                className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all duration-200"
+                className="w-full pl-10 pr-4 py-3 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
               />
             </div>
           </div>
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label className="block text-sm font-medium text-neutral-900 mb-2">
             Additional Notes (Optional)
           </label>
           <textarea
@@ -282,7 +337,7 @@ const ReminderForm = ({ onReminderAdded }) => {
             value={formData.notes}
             onChange={handleChange}
             rows={3}
-            className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all duration-200"
+          className="w-full px-4 py-3 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
             placeholder="Any special instructions or notes..."
           />
         </div>
@@ -290,7 +345,7 @@ const ReminderForm = ({ onReminderAdded }) => {
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full bg-teal-600 text-white py-3 px-6 rounded-lg hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 flex items-center justify-center space-x-2"
+          className="w-full bg-primary text-white py-3 px-6 rounded-lg hover:bg-primary/80 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 flex items-center justify-center space-x-2"
         >
           {isLoading ? (
             <>

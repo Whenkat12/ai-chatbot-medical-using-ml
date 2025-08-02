@@ -9,3 +9,8 @@ httpx
 scikit-learn
 joblib
 pandas
+google-generativeai
+sendgrid
+twilio
+APScheduler
+pywebpush

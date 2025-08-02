@@ -96,19 +96,19 @@ const AboutUs = () => {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
       >
-        <div className="inline-flex items-center space-x-3 bg-gradient-to-r from-primary-100 to-success-100 dark:from-primary-900/30 dark:to-success-900/30 text-primary-700 dark:text-primary-300 px-6 py-3 rounded-full text-sm font-medium mb-6">
+        <div className="inline-flex items-center space-x-3 bg-gradient-to-r from-primary/10 to-accent/10 dark:from-primary/20 dark:to-accent/20 text-primary px-6 py-3 rounded-full text-sm font-medium mb-6">
           <Stethoscope className="h-5 w-5" />
           <span>About MediGuide</span>
         </div>
         
         <h1 className="text-4xl md:text-6xl font-bold text-neutral-900 dark:text-white mb-6">
           Revolutionizing Healthcare with{' '}
-          <span className="bg-gradient-to-r from-primary-600 via-purple-600 to-success-600 bg-clip-text text-transparent">
+          <span className="bg-gradient-to-r from-primary via-accent to-success-500 bg-clip-text text-transparent">
             AI Innovation
           </span>
         </h1>
         
-        <p className="text-xl text-neutral-600 dark:text-neutral-300 max-w-3xl mx-auto leading-relaxed">
+        <p className="text-xl text-subtleAccent dark:text-neutral-300 max-w-3xl mx-auto leading-relaxed">
           MediGuide is your trusted AI-powered medical companion, providing instant health guidance, 
           symptom analysis, and seamless healthcare management to empower better health decisions.
         </p>
@@ -123,15 +123,15 @@ const AboutUs = () => {
       >
         <motion.div 
           variants={itemVariants}
-          className="bg-gradient-to-br from-primary-50 to-primary-100 dark:from-primary-900/20 dark:to-primary-800/20 rounded-2xl p-8 border border-primary-200 dark:border-primary-800"
+        className="bg-gradient-to-br from-primary/10 to-accent/10 dark:from-primary/20 dark:to-accent/20 rounded-2xl p-8 border border-primary/30 dark:border-primary/40"
         >
           <div className="flex items-center space-x-3 mb-6">
-            <div className="bg-primary-600 p-3 rounded-xl">
+            <div className="bg-primary p-3 rounded-xl">
               <Target className="h-6 w-6 text-white" />
             </div>
             <h2 className="text-2xl font-bold text-neutral-900 dark:text-white">Our Mission</h2>
           </div>
-          <p className="text-neutral-700 dark:text-neutral-300 leading-relaxed">
+          <p className="text-subtleAccent dark:text-neutral-300 leading-relaxed">
             To democratize healthcare access by providing intelligent, reliable, and personalized medical 
             guidance through cutting-edge AI technology. We believe everyone deserves immediate access to 
             quality healthcare information and support, regardless of their location or circumstances.
@@ -140,15 +140,15 @@ const AboutUs = () => {
 
         <motion.div 
           variants={itemVariants}
-          className="bg-gradient-to-br from-success-50 to-success-100 dark:from-success-900/20 dark:to-success-800/20 rounded-2xl p-8 border border-success-200 dark:border-success-800"
+        className="bg-gradient-to-br from-success-100 to-accent/10 dark:from-success-900/20 dark:to-accent/20 rounded-2xl p-8 border border-success/30 dark:border-success/40"
         >
           <div className="flex items-center space-x-3 mb-6">
-            <div className="bg-success-600 p-3 rounded-xl">
+            <div className="bg-success-500 p-3 rounded-xl">
               <Eye className="h-6 w-6 text-white" />
             </div>
             <h2 className="text-2xl font-bold text-neutral-900 dark:text-white">Our Vision</h2>
           </div>
-          <p className="text-neutral-700 dark:text-neutral-300 leading-relaxed">
+          <p className="text-subtleAccent dark:text-neutral-300 leading-relaxed">
             To create a world where AI-powered healthcare assistance is seamlessly integrated into daily life, 
             enabling proactive health management, early intervention, and improved health outcomes for 
             individuals and communities worldwide.
@@ -158,14 +158,14 @@ const AboutUs = () => {
 
       {/* Company Story */}
       <motion.div 
-        className="bg-white dark:bg-neutral-800 rounded-2xl p-8 shadow-xl border border-neutral-200 dark:border-neutral-700"
+        className="bg-neutral-100 dark:bg-neutral-800 rounded-2xl p-8 shadow-xl border border-neutral-200 dark:border-neutral-700"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.2 }}
       >
         <div className="max-w-4xl mx-auto text-center">
           <h2 className="text-3xl font-bold text-neutral-900 dark:text-white mb-6">Our Story</h2>
-          <div className="space-y-6 text-neutral-600 dark:text-neutral-300 leading-relaxed">
+          <div className="space-y-6 text-subtleAccent dark:text-neutral-300 leading-relaxed">
             <p>
               Founded in 2023 by a team of healthcare professionals, AI researchers, and technology innovators, 
               MediGuide was born from a simple yet powerful vision: to bridge the gap between patients and 
@@ -205,15 +205,15 @@ const AboutUs = () => {
               <motion.div
                 key={index}
                 variants={itemVariants}
-                className="bg-white dark:bg-neutral-800 rounded-xl p-6 shadow-lg border border-neutral-200 dark:border-neutral-700 hover:shadow-xl transition-all duration-300 text-center"
+                className="bg-neutral-100 dark:bg-neutral-800 rounded-xl p-6 shadow-lg border border-neutral-200 dark:border-neutral-700 hover:shadow-xl transition-all duration-300 text-center"
               >
-                <div className="bg-gradient-to-br from-primary-100 to-success-100 dark:from-primary-900/30 dark:to-success-900/30 w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                  <Icon className="h-8 w-8 text-primary-600 dark:text-primary-400" />
+                <div className="bg-gradient-to-br from-primary/10 to-accent/10 dark:from-primary/20 dark:to-accent/20 w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                  <Icon className="h-8 w-8 text-primary dark:text-primary-400" />
                 </div>
                 <h3 className="text-lg font-bold text-neutral-900 dark:text-white mb-3">
                   {value.title}
                 </h3>
-                <p className="text-neutral-600 dark:text-neutral-300 text-sm leading-relaxed">
+                <p className="text-subtleAccent dark:text-neutral-300 text-sm leading-relaxed">
                   {value.description}
                 </p>
               </motion.div>
@@ -240,18 +240,18 @@ const AboutUs = () => {
             <motion.div
               key={index}
               variants={itemVariants}
-              className="bg-white dark:bg-neutral-800 rounded-xl p-6 shadow-lg border border-neutral-200 dark:border-neutral-700 hover:shadow-xl transition-all duration-300 text-center"
+                className="bg-neutral-100 dark:bg-neutral-800 rounded-xl p-6 shadow-lg border border-neutral-200 dark:border-neutral-700 hover:shadow-xl transition-all duration-300 text-center"
             >
-              <div className="w-20 h-20 bg-gradient-to-br from-primary-500 to-success-500 rounded-full flex items-center justify-center mx-auto mb-4 text-white font-bold text-lg">
+              <div className="w-20 h-20 bg-gradient-to-br from-primary to-success-500 rounded-full flex items-center justify-center mx-auto mb-4 text-white font-bold text-lg">
                 {member.image}
               </div>
               <h3 className="text-lg font-bold text-neutral-900 dark:text-white mb-1">
                 {member.name}
               </h3>
-              <p className="text-primary-600 dark:text-primary-400 font-medium mb-3">
+              <p className="text-primary font-medium mb-3">
                 {member.role}
               </p>
-              <p className="text-neutral-600 dark:text-neutral-300 text-sm leading-relaxed">
+              <p className="text-subtleAccent dark:text-neutral-300 text-sm leading-relaxed">
                 {member.description}
               </p>
             </motion.div>
@@ -261,7 +261,7 @@ const AboutUs = () => {
 
       {/* Contact Information */}
       <motion.div 
-        className="bg-gradient-to-r from-primary-600 to-success-600 rounded-2xl p-8 text-white shadow-xl"
+        className="bg-gradient-to-r from-primary to-success-500 rounded-2xl p-8 text-white shadow-xl"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.4 }}
@@ -318,7 +318,7 @@ const AboutUs = () => {
             </div>
           </div>
           
-          <div className="bg-white/10 backdrop-blur-sm rounded-xl p-6">
+          <div className="bg-neutral-100/10 backdrop-blur-sm rounded-xl p-6">
             <h3 className="text-xl font-bold mb-4">Quick Stats</h3>
             <div className="grid grid-cols-2 gap-4">
               <div className="text-center">
@@ -344,7 +344,7 @@ const AboutUs = () => {
 
       {/* Map Section */}
       <motion.div 
-        className="bg-white dark:bg-neutral-800 rounded-2xl p-8 shadow-xl border border-neutral-200 dark:border-neutral-700"
+        className="bg-neutral-100 dark:bg-neutral-800 rounded-2xl p-8 shadow-xl border border-neutral-200 dark:border-neutral-700"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.5 }}
@@ -353,13 +353,13 @@ const AboutUs = () => {
           Visit Our Headquarters
         </h3>
         
-        <div className="bg-neutral-100 dark:bg-neutral-700 rounded-xl h-64 flex items-center justify-center">
+        <div className="bg-neutral-200 dark:bg-neutral-700 rounded-xl h-64 flex items-center justify-center">
           <div className="text-center">
             <MapPin className="h-12 w-12 text-neutral-400 mx-auto mb-4" />
-            <p className="text-neutral-600 dark:text-neutral-400 font-medium">
+            <p className="text-subtleAccent dark:text-neutral-400 font-medium">
               Interactive Map Coming Soon
             </p>
-            <p className="text-sm text-neutral-500 dark:text-neutral-500 mt-2">
+            <p className="text-sm text-subtleAccent dark:text-neutral-500 mt-2">
               123 Innovation Drive, Suite 400<br />
               San Francisco, CA 94105
             </p>
@@ -367,7 +367,7 @@ const AboutUs = () => {
         </div>
         
         <div className="mt-6 text-center">
-          <p className="text-neutral-600 dark:text-neutral-300">
+          <p className="text-subtleAccent dark:text-neutral-300">
             Located in the heart of San Francisco's innovation district, our office is easily accessible 
             by public transportation and offers visitor parking.
           </p>
@@ -376,7 +376,7 @@ const AboutUs = () => {
 
       {/* Certifications & Compliance */}
       <motion.div 
-        className="bg-neutral-50 dark:bg-neutral-800/50 rounded-2xl p-8"
+        className="bg-neutral-200 dark:bg-neutral-800/50 rounded-2xl p-8"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.6 }}
@@ -385,38 +385,38 @@ const AboutUs = () => {
           <h3 className="text-2xl font-bold text-neutral-900 dark:text-white mb-4">
             Certifications & Compliance
           </h3>
-          <p className="text-neutral-600 dark:text-neutral-300">
+          <p className="text-subtleAccent dark:text-neutral-300">
             We maintain the highest standards of security, privacy, and medical compliance
           </p>
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="bg-white dark:bg-neutral-800 rounded-xl p-6 text-center shadow-lg border border-neutral-200 dark:border-neutral-700">
-            <div className="bg-blue-100 dark:bg-blue-900/30 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Shield className="h-8 w-8 text-blue-600 dark:text-blue-400" />
+          <div className="bg-neutral-100 dark:bg-neutral-800 rounded-xl p-6 text-center shadow-lg border border-neutral-200 dark:border-neutral-700">
+            <div className="bg-primary/10 dark:bg-primary/20 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Shield className="h-8 w-8 text-primary dark:text-primary-400" />
             </div>
             <h4 className="font-bold text-neutral-900 dark:text-white mb-2">HIPAA Compliant</h4>
-            <p className="text-sm text-neutral-600 dark:text-neutral-300">
+            <p className="text-sm text-subtleAccent dark:text-neutral-300">
               Full compliance with healthcare privacy regulations
             </p>
           </div>
           
-          <div className="bg-white dark:bg-neutral-800 rounded-xl p-6 text-center shadow-lg border border-neutral-200 dark:border-neutral-700">
-            <div className="bg-green-100 dark:bg-green-900/30 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Award className="h-8 w-8 text-green-600 dark:text-green-400" />
+          <div className="bg-neutral-100 dark:bg-neutral-800 rounded-xl p-6 text-center shadow-lg border border-neutral-200 dark:border-neutral-700">
+            <div className="bg-success/10 dark:bg-success/20 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Award className="h-8 w-8 text-success dark:text-success-400" />
             </div>
             <h4 className="font-bold text-neutral-900 dark:text-white mb-2">ISO 27001</h4>
-            <p className="text-sm text-neutral-600 dark:text-neutral-300">
+            <p className="text-sm text-subtleAccent dark:text-neutral-300">
               International security management standards
             </p>
           </div>
           
-          <div className="bg-white dark:bg-neutral-800 rounded-xl p-6 text-center shadow-lg border border-neutral-200 dark:border-neutral-700">
-            <div className="bg-purple-100 dark:bg-purple-900/30 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Star className="h-8 w-8 text-purple-600 dark:text-purple-400" />
+          <div className="bg-neutral-100 dark:bg-neutral-800 rounded-xl p-6 text-center shadow-lg border border-neutral-200 dark:border-neutral-700">
+            <div className="bg-accent/10 dark:bg-accent/20 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Star className="h-8 w-8 text-accent dark:text-accent-400" />
             </div>
             <h4 className="font-bold text-neutral-900 dark:text-white mb-2">SOC 2 Type II</h4>
-            <p className="text-sm text-neutral-600 dark:text-neutral-300">
+            <p className="text-sm text-subtleAccent dark:text-neutral-300">
               Audited security and availability controls
             </p>
           </div>

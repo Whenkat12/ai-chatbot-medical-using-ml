@@ -14,7 +14,7 @@ export default {
         'sky-blue': '#38BDF8',
         'pure-white': '#FFFFFF',
         'cool-gray': '#94A3B8',
-        
+
         primary: {
           50: '#eff6ff',
           100: '#dbeafe',
@@ -26,7 +26,9 @@ export default {
           700: '#1d4ed8',
           800: '#1e40af',
           900: '#1e3a8a',
+          DEFAULT: '#34AA9B', // Zenith Teal
         },
+
         success: {
           50: '#f0fdf4',
           100: '#dcfce7',
@@ -39,6 +41,7 @@ export default {
           800: '#166534',
           900: '#14532d',
         },
+
         accent: {
           50: '#fffbeb',
           100: '#fef3c7',
@@ -50,20 +53,32 @@ export default {
           700: '#b45309',
           800: '#92400e',
           900: '#78350f',
+          DEFAULT: '#4F8CFF', // Accent Blue
         },
+
         neutral: {
           50: '#F0F4F8',
-          100: '#f3f4f6',
-          200: '#e5e7eb',
+          100: '#FFFFFF',    // Clean White
+          150: '#F3F4F6',
+          200: '#F0F0F0',    // Soft Gray
           300: '#d1d5db',
           400: '#9ca3af',
           500: '#6B7280',
           600: '#4b5563',
           700: '#374151',
           800: '#1f2937',
-          900: '#1E1E1E',
-        }
+          900: '#333333',    // Professional Dark Gray
+        },
+
+        subtleAccent: {
+          DEFAULT: '#7C6DB6', // Muted Lavender Blue
+        },
+
+        lavenderBlue: {
+          DEFAULT: '#B3B7EE', // Lavender Blue
+        },
       },
+
       animation: {
         'fade-in': 'fadeIn 0.3s ease-in-out',
         'slide-up': 'slideUp 0.3s ease-out',
@@ -71,6 +86,7 @@ export default {
         'scale-in': 'scaleIn 0.2s ease-out',
         'pulse-soft': 'pulseSoft 2s infinite',
       },
+
       keyframes: {
         fadeIn: {
           '0%': { opacity: '0' },

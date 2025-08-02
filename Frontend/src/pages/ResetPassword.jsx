@@ -48,48 +48,48 @@ const ResetPassword = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-white to-teal-50 dark:from-neutral-900 dark:via-neutral-800 dark:to-neutral-900">
-      <div className="max-w-md w-full bg-white dark:bg-neutral-800 rounded-xl shadow-lg border border-neutral-200 dark:border-neutral-700 p-8">
-        <h2 className="text-2xl font-bold mb-4 text-center text-neutral-800 dark:text-neutral-200">Reset Password</h2>
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-neutral-100 via-white to-primary/10 dark:from-neutral-900 dark:via-neutral-800 dark:to-neutral-900">
+      <div className="max-w-md w-full bg-neutral-100 dark:bg-neutral-800 rounded-xl shadow-lg border border-neutral-200 dark:border-neutral-700 p-8">
+        <h2 className="text-2xl font-bold mb-4 text-center text-neutral-900 dark:text-neutral-200">Reset Password</h2>
         <form onSubmit={handleSubmit} className="space-y-6">
           <div>
-            <label htmlFor="newPassword" className="block text-sm font-medium text-gray-700 mb-2">New Password</label>
+            <label htmlFor="newPassword" className="block text-sm font-medium text-neutral-900 mb-2">New Password</label>
             <input
               id="newPassword"
               name="newPassword"
               type="password"
               value={newPassword}
               onChange={e => setNewPassword(e.target.value)}
-              className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-4 py-3 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
               placeholder="Enter new password"
               required
             />
           </div>
           <div>
-            <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 mb-2">Confirm Password</label>
+            <label htmlFor="confirmPassword" className="block text-sm font-medium text-neutral-900 mb-2">Confirm Password</label>
             <input
               id="confirmPassword"
               name="confirmPassword"
               type="password"
               value={confirmPassword}
               onChange={e => setConfirmPassword(e.target.value)}
-              className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-4 py-3 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
               placeholder="Confirm new password"
               required
             />
           </div>
-          {error && <div className="text-red-600 text-sm">{error}</div>}
-          {message && <div className="text-green-600 text-sm">{message}</div>}
+          {error && <div className="text-accent text-sm">{error}</div>}
+          {message && <div className="text-success-500 text-sm">{message}</div>}
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full bg-blue-600 text-white py-3 px-6 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+            className="w-full bg-primary text-white py-3 px-6 rounded-lg hover:bg-primary/80 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
           >
             {isLoading ? 'Resetting...' : 'Reset Password'}
           </button>
         </form>
         <div className="text-center mt-4">
-          <button onClick={() => navigate('/login')} className="text-blue-600 hover:underline text-sm">Back to Login</button>
+          <button onClick={() => navigate('/login')} className="text-primary hover:underline text-sm">Back to Login</button>
         </div>
       </div>
     </div>

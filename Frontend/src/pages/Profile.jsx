@@ -1,54 +1,124 @@
-import React, { useState } from 'react';
-import { User, Mail, Phone, MapPin, Calendar, Edit2, Save, X, Camera } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { User, Mail, Phone, MapPin, Calendar, Edit2, Save, X, Camera, Loader2 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import BackButton from '../components/BackButton';
+import { toast } from 'react-toastify';
 
 const Profile = () => {
   const { user } = useAuth();
   const [isEditing, setIsEditing] = useState(false);
-  const [formData, setFormData] = useState({
-    name: user?.name || '',
-    email: user?.email || '',
-    phone: '+1 (555) 123-4567',
-    address: '123 Main St, City, State 12345',
-    dateOfBirth: '1990-01-15',
-    emergencyContact: 'Jane Doe - +1 (555) 987-6543',
-    medicalConditions: 'None',
-    allergies: 'Penicillin',
-    bloodType: 'O+',
-    insurance: 'Blue Cross Blue Shield'
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [profileData, setProfileData] = useState({
+    full_name: '',
+    email: '',
+    phone_number: '',
+    date_of_birth: '',
+    address: '',
+    emergency_contact_name: '',
+    emergency_contact_phone: '',
+    blood_type: '',
+    insurance_provider: '',
+    medical_conditions: '',
+    allergies: '',
+    medications: ''
   });
+
+  // Fetch user profile on component mount
+  useEffect(() => {
+    fetchUserProfile();
+  }, []);
+
+  const fetchUserProfile = async () => {
+    try {
+      setLoading(true);
+      const token = localStorage.getItem('token');
+      
+      const response = await fetch('http://localhost:8000/api/user/profile', {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        if (data.success && data.profile) {
+          setProfileData(data.profile);
+        }
+      } else {
+        console.error('Failed to fetch profile');
+        toast.error('Failed to load profile data');
+      }
+    } catch (error) {
+      console.error('Error fetching profile:', error);
+      toast.error('Error loading profile data');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
+    setProfileData(prev => ({
       ...prev,
       [name]: value
     }));
   };
 
-  const handleSave = () => {
-    // Here you would typically save to backend
-    console.log('Saving profile data:', formData);
-    setIsEditing(false);
+  const handleSave = async () => {
+    try {
+      setSaving(true);
+      const token = localStorage.getItem('token');
+      
+      const response = await fetch('http://localhost:8000/api/user/profile', {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(profileData),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        if (data.success) {
+          toast.success('Profile updated successfully!');
+          setIsEditing(false);
+        } else {
+          toast.error('Failed to update profile');
+        }
+      } else {
+        toast.error('Failed to update profile');
+      }
+    } catch (error) {
+      console.error('Error updating profile:', error);
+      toast.error('Error updating profile');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleCancel = () => {
-    // Reset form data
-    setFormData({
-      name: user?.name || '',
-      email: user?.email || '',
-      phone: '+1 (555) 123-4567',
-      address: '123 Main St, City, State 12345',
-      dateOfBirth: '1990-01-15',
-      emergencyContact: 'Jane Doe - +1 (555) 987-6543',
-      medicalConditions: 'None',
-      allergies: 'Penicillin',
-      bloodType: 'O+',
-      insurance: 'Blue Cross Blue Shield'
-    });
+    // Reset form data to original values
+    fetchUserProfile();
     setIsEditing(false);
   };
+
+  if (loading) {
+    return (
+      <div className="max-w-4xl mx-auto space-y-8">
+        <BackButton />
+        <div className="flex items-center justify-center h-64">
+          <div className="flex items-center space-x-2">
+            <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
+            <span className="text-gray-600">Loading profile...</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-4xl mx-auto space-y-8">
@@ -73,17 +143,23 @@ const Profile = () => {
           <div className="flex space-x-3">
             <button
               onClick={handleCancel}
-              className="flex items-center space-x-2 px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 transition-all duration-200"
+              disabled={saving}
+              className="flex items-center space-x-2 px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 transition-all duration-200 disabled:opacity-50"
             >
               <X className="h-4 w-4" />
               <span>Cancel</span>
             </button>
             <button
               onClick={handleSave}
-              className="flex items-center space-x-2 bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-all duration-200"
+              disabled={saving}
+              className="flex items-center space-x-2 bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-all duration-200 disabled:opacity-50"
             >
-              <Save className="h-4 w-4" />
-              <span>Save Changes</span>
+              {saving ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Save className="h-4 w-4" />
+              )}
+              <span>{saving ? 'Saving...' : 'Save Changes'}</span>
             </button>
           </div>
         )}
@@ -98,145 +174,149 @@ const Profile = () => {
                 <div className="w-24 h-24 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
                   <User className="h-12 w-12 text-blue-600" />
                 </div>
-                {isEditing && (
-                  <button className="absolute bottom-0 right-0 bg-blue-600 text-white p-2 rounded-full hover:bg-blue-700 transition-colors duration-200">
-                    <Camera className="h-4 w-4" />
-                  </button>
-                )}
               </div>
               
-              <h2 className="text-xl font-bold text-gray-800">{formData.name}</h2>
-              <p className="text-gray-600">{formData.email}</p>
+              <h3 className="text-xl font-semibold text-gray-800 mb-1">
+                {profileData.full_name || 'Your Name'}
+              </h3>
+              <p className="text-gray-600 mb-4">{profileData.email}</p>
               
-              <div className="mt-6 space-y-3">
-                <div className="flex items-center justify-center space-x-2 text-sm text-gray-600">
+              <div className="space-y-3 text-sm text-gray-600">
+                <div className="flex items-center justify-center space-x-2">
                   <Calendar className="h-4 w-4" />
-                  <span>Member since Jan 2024</span>
+                  <span>Member since {new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}</span>
                 </div>
-                <div className="flex items-center justify-center space-x-2 text-sm text-gray-600">
-                  <MapPin className="h-4 w-4" />
-                  <span>New York, NY</span>
-                </div>
+                {profileData.address && (
+                  <div className="flex items-center justify-center space-x-2">
+                    <MapPin className="h-4 w-4" />
+                    <span>{profileData.address}</span>
+                  </div>
+                )}
               </div>
             </div>
           </div>
         </div>
 
-        {/* Detailed Information */}
+        {/* Personal Information */}
         <div className="lg:col-span-2 space-y-6">
-          {/* Personal Information */}
+          {/* Personal Information Section */}
           <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-            <h3 className="text-lg font-semibold text-gray-800 mb-6">Personal Information</h3>
+            <h3 className="text-lg font-semibold text-gray-800 mb-4">Personal Information</h3>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
                 {isEditing ? (
                   <input
                     type="text"
-                    name="name"
-                    value={formData.name}
+                    name="full_name"
+                    value={profileData.full_name}
                     onChange={handleChange}
-                    className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 ) : (
-                  <p className="px-4 py-3 bg-gray-50 rounded-lg text-gray-800">{formData.name}</p>
+                  <p className="text-gray-900">{profileData.full_name || 'Not provided'}</p>
                 )}
               </div>
-
+              
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
-                {isEditing ? (
-                  <input
-                    type="email"
-                    name="email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
-                  />
-                ) : (
-                  <p className="px-4 py-3 bg-gray-50 rounded-lg text-gray-800">{formData.email}</p>
-                )}
+                <label className="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                <p className="text-gray-900">{profileData.email}</p>
               </div>
-
+              
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Phone Number</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
                 {isEditing ? (
                   <input
                     type="tel"
-                    name="phone"
-                    value={formData.phone}
+                    name="phone_number"
+                    value={profileData.phone_number}
                     onChange={handleChange}
-                    className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 ) : (
-                  <p className="px-4 py-3 bg-gray-50 rounded-lg text-gray-800">{formData.phone}</p>
+                  <p className="text-gray-900">{profileData.phone_number || 'Not provided'}</p>
                 )}
               </div>
-
+              
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Date of Birth</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Date of Birth</label>
                 {isEditing ? (
                   <input
                     type="date"
-                    name="dateOfBirth"
-                    value={formData.dateOfBirth}
+                    name="date_of_birth"
+                    value={profileData.date_of_birth}
                     onChange={handleChange}
-                    className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 ) : (
-                  <p className="px-4 py-3 bg-gray-50 rounded-lg text-gray-800">
-                    {new Date(formData.dateOfBirth).toLocaleDateString()}
-                  </p>
+                  <p className="text-gray-900">{profileData.date_of_birth || 'Not provided'}</p>
                 )}
               </div>
-
+              
               <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-gray-700 mb-2">Address</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Address</label>
                 {isEditing ? (
-                  <input
-                    type="text"
+                  <textarea
                     name="address"
-                    value={formData.address}
+                    value={profileData.address}
                     onChange={handleChange}
-                    className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                    rows={2}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 ) : (
-                  <p className="px-4 py-3 bg-gray-50 rounded-lg text-gray-800">{formData.address}</p>
+                  <p className="text-gray-900">{profileData.address || 'Not provided'}</p>
                 )}
               </div>
-
+              
               <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-gray-700 mb-2">Emergency Contact</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Emergency Contact</label>
                 {isEditing ? (
-                  <input
-                    type="text"
-                    name="emergencyContact"
-                    value={formData.emergencyContact}
-                    onChange={handleChange}
-                    className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
-                  />
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                    <input
+                      type="text"
+                      name="emergency_contact_name"
+                      value={profileData.emergency_contact_name}
+                      onChange={handleChange}
+                      placeholder="Contact Name"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                    <input
+                      type="tel"
+                      name="emergency_contact_phone"
+                      value={profileData.emergency_contact_phone}
+                      onChange={handleChange}
+                      placeholder="Contact Phone"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                  </div>
                 ) : (
-                  <p className="px-4 py-3 bg-gray-50 rounded-lg text-gray-800">{formData.emergencyContact}</p>
+                  <p className="text-gray-900">
+                    {profileData.emergency_contact_name && profileData.emergency_contact_phone
+                      ? `${profileData.emergency_contact_name} - ${profileData.emergency_contact_phone}`
+                      : 'Not provided'
+                    }
+                  </p>
                 )}
               </div>
             </div>
           </div>
 
-          {/* Medical Information */}
+          {/* Medical Information Section */}
           <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-            <h3 className="text-lg font-semibold text-gray-800 mb-6">Medical Information</h3>
+            <h3 className="text-lg font-semibold text-gray-800 mb-4">Medical Information</h3>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Blood Type</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Blood Type</label>
                 {isEditing ? (
                   <select
-                    name="bloodType"
-                    value={formData.bloodType}
+                    name="blood_type"
+                    value={profileData.blood_type}
                     onChange={handleChange}
-                    className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
+                    <option value="">Select Blood Type</option>
                     <option value="A+">A+</option>
                     <option value="A-">A-</option>
                     <option value="B+">B+</option>
@@ -247,54 +327,70 @@ const Profile = () => {
                     <option value="O-">O-</option>
                   </select>
                 ) : (
-                  <p className="px-4 py-3 bg-gray-50 rounded-lg text-gray-800">{formData.bloodType}</p>
+                  <p className="text-gray-900">{profileData.blood_type || 'Not provided'}</p>
                 )}
               </div>
-
+              
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Insurance Provider</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Insurance Provider</label>
                 {isEditing ? (
                   <input
                     type="text"
-                    name="insurance"
-                    value={formData.insurance}
+                    name="insurance_provider"
+                    value={profileData.insurance_provider}
                     onChange={handleChange}
-                    className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 ) : (
-                  <p className="px-4 py-3 bg-gray-50 rounded-lg text-gray-800">{formData.insurance}</p>
+                  <p className="text-gray-900">{profileData.insurance_provider || 'Not provided'}</p>
                 )}
               </div>
-
+              
               <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-gray-700 mb-2">Known Allergies</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Medical Conditions</label>
+                {isEditing ? (
+                  <textarea
+                    name="medical_conditions"
+                    value={profileData.medical_conditions}
+                    onChange={handleChange}
+                    rows={2}
+                    placeholder="List any medical conditions..."
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                ) : (
+                  <p className="text-gray-900">{profileData.medical_conditions || 'None'}</p>
+                )}
+              </div>
+              
+              <div className="md:col-span-2">
+                <label className="block text-sm font-medium text-gray-700 mb-1">Allergies</label>
                 {isEditing ? (
                   <textarea
                     name="allergies"
-                    value={formData.allergies}
+                    value={profileData.allergies}
                     onChange={handleChange}
-                    rows={3}
-                    className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
-                    placeholder="List any known allergies..."
+                    rows={2}
+                    placeholder="List any allergies..."
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 ) : (
-                  <p className="px-4 py-3 bg-gray-50 rounded-lg text-gray-800">{formData.allergies}</p>
+                  <p className="text-gray-900">{profileData.allergies || 'None'}</p>
                 )}
               </div>
-
+              
               <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-gray-700 mb-2">Medical Conditions</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Current Medications</label>
                 {isEditing ? (
                   <textarea
-                    name="medicalConditions"
-                    value={formData.medicalConditions}
+                    name="medications"
+                    value={profileData.medications}
                     onChange={handleChange}
-                    rows={3}
-                    className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
-                    placeholder="List any current medical conditions..."
+                    rows={2}
+                    placeholder="List current medications..."
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 ) : (
-                  <p className="px-4 py-3 bg-gray-50 rounded-lg text-gray-800">{formData.medicalConditions}</p>
+                  <p className="text-gray-900">{profileData.medications || 'None'}</p>
                 )}
               </div>
             </div>

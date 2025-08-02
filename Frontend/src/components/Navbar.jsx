@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { MessageCircle, Stethoscope, Calendar, Pill, Menu, X, LayoutDashboard, MapPin } from 'lucide-react';
+import { MessageCircle, Calendar, Pill, Menu, X, LayoutDashboard, MapPin, Stethoscope } from 'lucide-react';
 import { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
@@ -16,7 +16,6 @@ const Navbar = () => {
   const navigation = [
     { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
     { name: 'Chat', href: '/chat', icon: MessageCircle },
-    { name: 'Symptoms', href: '/symptoms', icon: Stethoscope },
     { name: 'Appointments', href: '/appointments', icon: Calendar },
     { name: 'Reminders', href: '/reminders', icon: Pill },
     { name: 'Nearby Hospitals', href: '/find-hospitals', icon: MapPin },
