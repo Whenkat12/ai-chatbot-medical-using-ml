@@ -258,4 +258,28 @@ export const sendHelpQuery = async (query) => {
   }
 };
 
+export const requestOtp = async (email) => {
+  try {
+    const response = await api.post('/auth/request-otp', { email });
+    return response.data;
+  } catch (error) {
+    if (error.response && error.response.data && error.response.data.detail) {
+      throw new Error(error.response.data.detail);
+    }
+    throw new Error('OTP request failed. Please try again.');
+  }
+};
+
+export const verifyOtp = async (email, otp) => {
+  try {
+    const response = await api.post('/auth/verify-otp', { email, otp });
+    return response.data;
+  } catch (error) {
+    if (error.response && error.response.data && error.response.data.detail) {
+      throw new Error(error.response.data.detail);
+    }
+    throw new Error('OTP verification failed. Please try again.');
+  }
+};
+
 export default api;

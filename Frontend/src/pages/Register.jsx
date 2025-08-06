@@ -176,7 +176,8 @@ const Register = () => {
           });
         }, 2000);
       } else {
-        setError(data.detail || 'Registration failed. Please try again.');
+        // Show backend error details if available
+        setError(data.detail || data.error || 'Registration failed. Please try again.');
       }
       
       if (result.success) {

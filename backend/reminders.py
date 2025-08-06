@@ -13,6 +13,7 @@ from sendgrid.helpers.mail import Mail
 from twilio.rest import Client as TwilioClient
 import asyncio
 import json
+from utils import send_email
 
 router = APIRouter()
 
@@ -36,20 +37,6 @@ SENDGRID_API_KEY = os.getenv('SENDGRID_API_KEY')
 TWILIO_ACCOUNT_SID = os.getenv('TWILIO_ACCOUNT_SID')
 TWILIO_AUTH_TOKEN = os.getenv('TWILIO_AUTH_TOKEN')
 TWILIO_PHONE_NUMBER = os.getenv('TWILIO_PHONE_NUMBER')
-
-# Utility: Send email
-async def send_email(to_email, subject, content):
-    message = Mail(
-        from_email='noreply@mediguide.com',
-        to_emails=to_email,
-        subject=subject,
-        plain_text_content=content
-    )
-    try:
-        sg = SendGridAPIClient(SENDGRID_API_KEY)
-        sg.send(message)
-    except Exception as e:
-        print(f"SendGrid error: {e}")
 
 # Utility: Send SMS
 async def send_sms(to_number, content):
@@ -152,7 +139,17 @@ async def schedule_next_reminder(reminder):
 
 # Start scheduler on app startup
 scheduler = BackgroundScheduler()
-scheduler.add_job(lambda: asyncio.run(check_and_send_reminders()), 'interval', minutes=1)
+def schedule_async_job():
+    try:
+        loop = asyncio.get_event_loop()
+        if loop.is_running():
+            loop.create_task(check_and_send_reminders())
+        else:
+            loop.run_until_complete(check_and_send_reminders())
+    except RuntimeError:
+        # If no running loop, create a new one
+        asyncio.run(check_and_send_reminders())
+scheduler.add_job(schedule_async_job, 'interval', minutes=1)
 scheduler.start()
 
 @router.get("/reminders", response_model=List[Reminder])

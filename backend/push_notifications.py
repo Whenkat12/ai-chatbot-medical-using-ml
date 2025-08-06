@@ -5,7 +5,7 @@ from typing import Dict, Any
 from db import db
 from auth_utils import get_current_user
 import os
-from webpush import WebPushException, WebPushError
+from webpush import WebPushException
 from pywebpush import webpush, WebPushException
 import json
 from datetime import datetime
@@ -224,4 +224,4 @@ async def get_push_status(current_user: dict = Depends(get_current_user)):
         
     except Exception as e:
         print(f"Error getting push status: {e}")
-        raise HTTPException(status_code=500, detail="Failed to get push status") 
+        raise HTTPException(status_code=500, detail="Failed to get push status")

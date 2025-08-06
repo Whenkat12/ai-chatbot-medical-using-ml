@@ -39,29 +39,23 @@ const AboutUs = () => {
 
   const teamMembers = [
     {
-      name: 'Dr. Sarah Johnson',
-      role: 'Chief Medical Officer',
+      name: 'S.Jhushana Priya',
+      role: 'Data Scientist',
       image: 'SJ',
-      description: 'Board-certified physician with 15+ years in digital health innovation.'
+      description: 'Has reduntantly worked hard for the project for making the project look wonderful'
     },
     {
-      name: 'Michael Chen',
-      role: 'Chief Technology Officer',
-      image: 'MC',
-      description: 'AI specialist with expertise in healthcare technology and machine learning.'
+      name: 'D.Hansika',
+      role: 'Documentation and Design',
+      image: 'DH',
+      description: 'Worked for various desings and documentation for the various showcase.'
     },
     {
-      name: 'Dr. Emily Rodriguez',
-      role: 'Head of Clinical Research',
-      image: 'ER',
-      description: 'Leading researcher in AI-assisted diagnosis and patient care optimization.'
+      name: 'K.Venkat sai',
+      role: 'Web Developer',
+      image: 'KVS',
+      description: 'Has done the frontend and backend part of the project.'
     },
-    {
-      name: 'David Kim',
-      role: 'Head of Product',
-      image: 'DK',
-      description: 'Product strategist focused on user experience and healthcare accessibility.'
-    }
   ];
 
   const values = [

@@ -23,7 +23,72 @@ const Chat = () => {
   ]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [isRecording, setIsRecording] = useState(false);
+  const [mediaRecorder, setMediaRecorder] = useState(null);
+  const [audioChunks, setAudioChunks] = useState([]);
+  const fileInputRef = useRef(null);
   const messagesEndRef = useRef(null);
+
+  const startRecording = async () => {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      alert('Voice recording is not supported in this browser.');
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = new window.MediaRecorder(stream);
+      setMediaRecorder(recorder);
+      setAudioChunks([]);
+      recorder.ondataavailable = (e) => {
+        if (e.data.size > 0) setAudioChunks((prev) => [...prev, e.data]);
+      };
+      recorder.onstop = () => {
+        const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+        handleSendAudio(audioBlob);
+      };
+      recorder.start();
+      setIsRecording(true);
+    } catch (err) {
+      alert('Could not start recording.');
+    }
+  };
+
+  const stopRecording = () => {
+    if (mediaRecorder) {
+      mediaRecorder.stop();
+      setIsRecording(false);
+    }
+  };
+
+  const handleSendAudio = async (audioBlob) => {
+    setIsLoading(true);
+    const userMessage = {
+      id: Date.now(),
+      text: '[Voice message]',
+      sender: 'user',
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      audio: URL.createObjectURL(audioBlob)
+    };
+    setMessages((prev) => [...prev, userMessage]);
+    setInput('');
+    // TODO: Send audioBlob to backend if needed
+    setIsLoading(false);
+  };
+
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const userMessage = {
+      id: Date.now(),
+      text: `[File] ${file.name}`,
+      sender: 'user',
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      file: file
+    };
+    setMessages((prev) => [...prev, userMessage]);
+    setInput('');
+    // TODO: Upload file to backend if needed
+  };
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -90,8 +155,8 @@ const Chat = () => {
   const latestBotIndex = getLatestBotIndex();
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-neutral-100 py-4 px-2 md:px-0">
-      <div className="w-full max-w-2xl bg-white rounded-2xl shadow-md border border-neutral-200 flex flex-col h-[75vh]">
+    <div className="min-h-screen w-screen flex flex-col items-center justify-center bg-neutral-100 py-0 px-0">
+      <div className="w-full h-screen max-w-none bg-white rounded-none shadow-none border-none flex flex-col">
         {/* Top Bar */}
         <div className="flex items-center justify-between px-4 md:px-6 py-4 border-b border-neutral-200 bg-primary rounded-t-2xl">
           <button
@@ -195,8 +260,36 @@ const Chat = () => {
         </div>
 
         {/* Input Area */}
-        <div className="sticky bottom-0 left-0 w-full bg-white border-t border-neutral-200 rounded-b-2xl p-4">
+        <div className="sticky bottom-0 left-0 w-full bg-white border-t border-neutral-200 rounded-b-none p-4">
           <div className="flex items-center gap-2">
+            <button
+              onClick={startRecording}
+              disabled={isRecording || isLoading}
+              className={`bg-primary-100 hover:bg-primary-200 text-primary-700 px-2 py-2 rounded-full transition-all duration-200 font-medium shadow disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center ${isRecording ? 'animate-pulse' : ''}`}
+              title="Record voice message"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="h-5 w-5">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 18.75v1.5m0 0a3.75 3.75 0 01-3.75-3.75h0a3.75 3.75 0 017.5 0h0A3.75 3.75 0 0112 20.25zm0 0V18.75m0-6.75a3 3 0 003-3V6a3 3 0 10-6 0v3a3 3 0 003 3z" />
+              </svg>
+            </button>
+            <input
+              type="file"
+              accept="image/*,application/pdf,.doc,.docx,.txt,.zip,.rar,.mp3,.wav"
+              style={{ display: 'none' }}
+              ref={fileInputRef}
+              onChange={handleFileChange}
+              multiple={false}
+            />
+            <button
+              onClick={() => fileInputRef.current && fileInputRef.current.click()}
+              disabled={isLoading}
+              className="bg-primary-100 hover:bg-primary-200 text-primary-700 px-2 py-2 rounded-full transition-all duration-200 font-medium shadow disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
+              title="Attach file"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="h-5 w-5">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A3.75 3.75 0 0012 1.5a3.75 3.75 0 00-3.75 3.75V9m7.5 0v6A3.75 3.75 0 0112 18.75a3.75 3.75 0 01-3.75-3.75V9m7.5 0a3.75 3.75 0 00-7.5 0" />
+              </svg>
+            </button>
             <textarea
               className="flex-1 px-4 py-2 rounded-full border border-neutral-300 bg-neutral-100 text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary-500 resize-none min-h-[40px] max-h-32 text-sm"
               placeholder="Type your message..."
@@ -214,6 +307,9 @@ const Chat = () => {
               {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}
             </button>
           </div>
+          {isRecording && (
+            <div className="text-xs text-primary-700 mt-2">Recording... <button onClick={stopRecording} className="underline ml-2">Stop</button></div>
+          )}
         </div>
       </div>
     </div>

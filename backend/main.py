@@ -21,6 +21,7 @@ from hospital import router as hospitals_router
 from doctors import router as doctors_router
 from chatbot import router as chatbot_router
 from auth_utils import generate_password_reset_token, verify_password_reset_token, send_password_reset_email
+from utils import send_email
 from ml_diagnosis import router as ml_router
 from chatbot import call_gemini_pro, MEDICAL_SYSTEM_PROMPT
 
@@ -96,6 +97,44 @@ async def get_current_user(token: str = Depends(oauth2_scheme)):
     return user
 
 # ---------- AUTH ROUTES ----------
+
+import random
+import asyncio
+
+otp_store = {}
+OTP_EXPIRY_SECONDS = 300  # 5 minutes
+
+@app.post("/auth/request-otp")
+async def request_otp(request: Request):
+    data = await request.json()
+    email = data.get("email")
+    if not email:
+        return JSONResponse(status_code=400, content={"detail": "Email is required"})
+    user = await db.users.find_one({"email": email})
+    if not user:
+        return JSONResponse(status_code=404, content={"detail": "User not found"})
+    otp = str(random.randint(100000, 999999))
+    otp_store[email] = {"otp": otp, "expires": datetime.utcnow().timestamp() + OTP_EXPIRY_SECONDS}
+    subject = "Your MediGuide OTP Code"
+    content = f"Your OTP code is: {otp}\nIt will expire in 5 minutes."
+    await send_email(email, subject, content)
+    return {"msg": "OTP sent to your email."}
+
+@app.post("/auth/verify-otp")
+async def verify_otp(request: Request):
+    data = await request.json()
+    email = data.get("email")
+    otp = data.get("otp")
+    if not email or not otp:
+        return JSONResponse(status_code=400, content={"detail": "Email and OTP are required"})
+    otp_data = otp_store.get(email)
+    if not otp_data or otp_data["otp"] != otp:
+        return JSONResponse(status_code=401, content={"detail": "Invalid OTP"})
+    if datetime.utcnow().timestamp() > otp_data["expires"]:
+        del otp_store[email]
+        return JSONResponse(status_code=401, content={"detail": "OTP expired"})
+    del otp_store[email]
+    return {"msg": "OTP verified successfully"}
 
 @app.post("/auth/register")
 async def register(user: User):
