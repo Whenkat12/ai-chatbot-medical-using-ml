@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { User, Mail, Phone, MapPin, Calendar, Edit2, Save, X, Loader2 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import BackButton from '../components/BackButton';
-import { toast } from 'react-toastify';
+// import { toast } from 'react-toastify';
 
 const initialProfileState = {
   full_name: '',
@@ -49,14 +49,14 @@ const Profile = () => {
         if (data.success && data.profile) {
           setProfileData(data.profile);
         } else {
-          toast.error('Profile not found.');
+          window.alert('Profile not found.');
         }
       } else {
-        toast.error('Failed to load profile data');
+  window.alert('Failed to load profile data');
       }
     } catch (error) {
       console.error('Error fetching profile:', error);
-      toast.error('Error loading profile data');
+  window.alert('Error loading profile data');
     } finally {
       setLoading(false);
     }
@@ -108,7 +108,7 @@ const Profile = () => {
 
   const handleSave = async () => {
     if (isSaveDisabled) {
-      toast.error('Please fill all required fields');
+  window.alert('Please fill all required fields');
       return;
     }
     try {
@@ -136,14 +136,14 @@ const Profile = () => {
       } catch (e) { }
 
       if (response.ok && data.success) {
-        toast.success('Profile updated successfully!');
+  window.alert('Profile updated successfully!');
         setIsEditing(false);
       } else {
-        toast.error((data && data.message) || `Failed to update profile (${response.status})`);
+  window.alert((data && data.message) || `Failed to update profile (${response.status})`);
       }
     } catch (error) {
       console.error('Error updating profile:', error);
-      toast.error('Error updating profile: ' + (error?.message || 'Unknown error'));
+  window.alert('Error updating profile: ' + (error?.message || 'Unknown error'));
     } finally {
       setSaving(false);
       fetchUserProfile();

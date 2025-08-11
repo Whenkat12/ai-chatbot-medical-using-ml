@@ -5,7 +5,6 @@ from typing import Dict, Any
 from db import db
 from auth_utils import get_current_user
 import os
-from webpush import WebPushException
 from pywebpush import webpush, WebPushException
 import json
 from datetime import datetime

@@ -42,7 +42,7 @@ const Appointments = () => {
       ) : userCountry ? (
         <>
           <div className="mb-4 text-lg text-neutral-900">Showing doctors in <span className="font-semibold">{userCountry}</span></div>
-          {doctors.length > 0 ? (
+          {Array.isArray(doctors) && doctors.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {doctors.map(doc => (
                 <div key={doc.id} className="bg-neutral-100 rounded-xl shadow border border-neutral-200 p-6 flex flex-col items-start">
@@ -56,7 +56,7 @@ const Appointments = () => {
               ))}
             </div>
           ) : (
-            <div className="text-red-500 font-medium">No doctors found in your country.</div>
+            <div className="text-blue-500 font-medium">Doctor appointment booking is coming soon! Please check back later or contact support for urgent needs.</div>
           )}
         </>
       ) : (

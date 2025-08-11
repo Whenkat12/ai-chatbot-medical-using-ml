@@ -7,6 +7,19 @@ from dotenv import load_dotenv
 import re
 import json
 
+# Import the enhanced medical encyclopedia bot
+try:
+    from enhanced_medical_chatbot import (
+        get_enhanced_medical_response,
+        get_enhanced_symptom_checker_response,
+        get_enhanced_treatment_info
+    )
+    ENHANCED_MEDICAL_AVAILABLE = True
+    print("Enhanced medical encyclopedia integration loaded successfully")
+except ImportError as e:
+    print(f"Enhanced medical encyclopedia not available: {e}")
+    ENHANCED_MEDICAL_AVAILABLE = False
+
 router = APIRouter()
 
 # Load environment variables
@@ -516,11 +529,22 @@ class UserQuery(BaseModel):
 # Endpoint: Medical Bot - Enhanced for any question
 @router.post('/api/medical-bot')
 async def medical_bot(query: UserQuery):
+    # Try enhanced medical encyclopedia first
+    if ENHANCED_MEDICAL_AVAILABLE:
+        try:
+            enhanced_response = get_enhanced_medical_response(query.query)
+            if enhanced_response and "couldn't find specific information" not in enhanced_response.lower():
+                return {'response': enhanced_response}
+        except Exception as e:
+            print(f"Enhanced medical bot error: {e}")
+
+    # Always call Gemini API if CSV fails or is not relevant
     if not GEMINI_API_KEY:
         # Provide helpful response even without API key
         return {'response': f"I understand you're asking about '{query.query}'. This is an important health topic. For personalized medical advice, please consult with a healthcare professional."}
-    
+
     try:
+        # Use the real Gemini API and return its response directly
         response = await call_gemini_pro(query.query, MEDICAL_SYSTEM_PROMPT)
         return {'response': response}
     except Exception as e:
@@ -530,6 +554,16 @@ async def medical_bot(query: UserQuery):
 # Endpoint: Symptom Checker (disease/condition input)
 @router.post('/api/symptom-checker')
 async def symptom_checker(query: UserQuery):
+    # Try enhanced symptom checker first
+    if ENHANCED_MEDICAL_AVAILABLE:
+        try:
+            enhanced_response = get_enhanced_symptom_checker_response(query.query)
+            if enhanced_response and "couldn't find specific information" not in enhanced_response.lower():
+                return {'response': enhanced_response}
+        except Exception as e:
+            print(f"Enhanced symptom checker error: {e}")
+    
+    # Fallback to Gemini API
     if not GEMINI_API_KEY:
         return {'response': f"I understand you're asking about symptoms related to '{query.query}'. For personalized medical advice, please consult with a healthcare professional."}
     
@@ -552,3 +586,26 @@ async def help_bot(query: UserQuery):
     except Exception as e:
         print("Error:", str(e))
         return {'response': f"I understand you need help with '{query.query}'. For personalized medical advice, please consult with a healthcare professional."}
+
+# Endpoint: Treatment Information
+@router.post('/api/treatment-info')
+async def treatment_info(query: UserQuery):
+    # Try enhanced treatment info first
+    if ENHANCED_MEDICAL_AVAILABLE:
+        try:
+            enhanced_response = get_enhanced_treatment_info(query.query)
+            if enhanced_response and "couldn't find specific information" not in enhanced_response.lower():
+                return {'response': enhanced_response}
+        except Exception as e:
+            print(f"Enhanced treatment info error: {e}")
+    
+    # Fallback to Gemini API
+    if not GEMINI_API_KEY:
+        return {'response': f"I understand you're asking about treatment for '{query.query}'. For personalized medical advice, please consult with a healthcare professional."}
+    
+    try:
+        response = await call_gemini_pro(f"treatment for {query.query}", MEDICAL_SYSTEM_PROMPT)
+        return {'response': response}
+    except Exception as e:
+        print("Error:", str(e))
+        return {'response': f"I understand you're asking about treatment for '{query.query}'. For personalized medical advice, please consult with a healthcare professional."}

@@ -155,7 +155,7 @@ const Register = () => {
       localStorage.setItem('mediguide_user_profile', JSON.stringify(userProfile));
 
       // Send POST request to backend
-      const response = await fetch('/api/register', {
+  const response = await fetch('/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

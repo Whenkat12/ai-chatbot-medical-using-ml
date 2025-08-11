@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_BASE_URL = 'http://127.0.0.1:8000';
+const API_BASE_URL = 'http://localhost:8000';
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -12,7 +12,7 @@ const api = axios.create({
 // Add token to requests if available
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('mediguide_token');
+    const token = localStorage.getItem('token') || localStorage.getItem('mediguide_token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -174,7 +174,7 @@ export const deleteAppointment = async (id) => {
 // Medication Reminders API
 export const createReminder = async (reminderData) => {
   try {
-    const response = await api.post('/reminders', reminderData);
+    const response = await api.post('/api/reminders', reminderData);
     return response.data;
   } catch (error) {
     console.error('Error creating reminder:', error);
@@ -184,7 +184,7 @@ export const createReminder = async (reminderData) => {
 
 export const getReminders = async () => {
   try {
-    const response = await api.get('/reminders');
+    const response = await api.get('/api/reminders');
     return response.data;
   } catch (error) {
     console.error('Error fetching reminders:', error);

@@ -143,17 +143,7 @@ const Dashboard = () => {
       link: '/chat-history',
       subtitle: 'AI available 24/7'
     },
-    {
-      title: 'Health Score',
-      value: `${stats.healthScore}%`,
-      growth: 5.1,
-      icon: Heart,
-      gradient: 'bg-gradient-to-br from-accent to-zenith-teal',
-      hoverGradient: 'hover:from-accent/80 hover:to-zenith-teal/80',
-      iconBg: 'bg-accent/20 dark:bg-accent/30 backdrop-blur-sm',
-      link: '/profile',
-      subtitle: 'Excellent'
-    }
+  // Health Score card removed as requested
   ];
 
   return (
@@ -184,7 +174,7 @@ const Dashboard = () => {
 
       {/* Stats Overview - Now with Attractive Gradient Colors */}
       <motion.div 
-        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-8"
+        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-8"
         variants={containerVariants}
         initial="hidden"
         animate="visible"

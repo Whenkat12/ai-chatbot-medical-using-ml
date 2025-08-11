@@ -1,21 +1,34 @@
-# reminders.py
-from fastapi import APIRouter, Depends, HTTPException, Request
+
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from typing import List, Optional
 from db import db
 from auth_utils import get_current_user
 import os
-from apscheduler.schedulers.background import BackgroundScheduler
-from apscheduler.triggers.cron import CronTrigger
+import asyncio
 from datetime import datetime, timedelta
 from sendgrid import SendGridAPIClient
 from sendgrid.helpers.mail import Mail
 from twilio.rest import Client as TwilioClient
-import asyncio
-import json
 from utils import send_email
 
+
 router = APIRouter()
+in_memory_reminders = {}
+
+# --- FastAPI background reminder loop ---
+def start_reminder_background_task(app):
+    async def reminder_loop():
+        while True:
+            try:
+                await check_and_send_reminders()
+            except Exception as e:
+                print(f"Reminder background task error: {e}")
+            await asyncio.sleep(60)  # Run every 60 seconds
+
+    @app.on_event("startup")
+    async def start_reminder_task():
+        asyncio.create_task(reminder_loop())
 
 class Reminder(BaseModel):
     title: str
@@ -55,10 +68,11 @@ async def check_and_send_reminders():
     now = datetime.utcnow()
     next_minute = now + timedelta(minutes=1)
     
-    # Find active reminders due in the next minute
+    # Find active reminders due in the next minute and not yet notified
     due_reminders = await db.reminders.find({
         'isActive': True,
         'user_email': {'$exists': True},
+        'notified': {'$ne': True},
         '$or': [
             {'nextReminder': {'$lte': next_minute.isoformat()}},
             {'time': {'$lte': next_minute.isoformat()}}
@@ -69,10 +83,12 @@ async def check_and_send_reminders():
         user = await db.users.find_one({'email': reminder['user_email']})
         if not user:
             continue
-            
+
         email = user['email']
         phone = user.get('phone_number')
-        
+        # Notification method: default to both if not set
+        notify_method = reminder.get('notify_method', 'both')
+
         # Create detailed notification message
         subject = f"MediGuide Reminder: {reminder['title']}"
         content = f"""MediGuide Health Reminder
@@ -88,21 +104,29 @@ This is an automated reminder from your MediGuide health assistant.
 Please take your medication as prescribed by your healthcare provider.
 
 Stay healthy! 💊"""
-        
-        # Send notifications
-        try:
-            await send_email(email, subject, content)
-            print(f"Email notification sent to {email} for {reminder['title']}")
-        except Exception as e:
-            print(f"Failed to send email to {email}: {e}")
-            
-        if phone:
+
+    # notified = False
+        errors = []
+        # Send notifications based on user preference
+
+        if notify_method in ['email', 'both'] and email:
+            try:
+                await send_email(email, subject, content)
+                print(f"Email notification sent to {email} for {reminder['title']}")
+                notified = True
+            except Exception as e:
+                print(f"Failed to send email to {email}: {e}")
+                errors.append(f"email: {e}")
+
+        if notify_method in ['sms', 'both'] and phone:
             try:
                 await send_sms(phone, content)
                 print(f"SMS notification sent to {phone} for {reminder['title']}")
+                notified = True
             except Exception as e:
                 print(f"Failed to send SMS to {phone}: {e}")
-        
+                errors.append(f"sms: {e}")
+
         # Schedule next reminder if recurring
         await schedule_next_reminder(reminder)
         print(f"Reminder {reminder['title']} processed and next scheduled")
@@ -114,7 +138,6 @@ async def schedule_next_reminder(reminder):
     
     now = datetime.utcnow()
     times = reminder['times']
-    frequency = reminder['frequency']
     
     # Find next reminder time
     next_time = None
@@ -130,52 +153,83 @@ async def schedule_next_reminder(reminder):
             next_time = reminder_time
     
     if next_time:
-        # Update reminder with next reminder time
+        # Update reminder with next reminder time and reset notified flag
         await db.reminders.update_one(
             {'_id': reminder['_id']},
-            {'$set': {'nextReminder': next_time.isoformat()}}
+            {'$set': {'nextReminder': next_time.isoformat(), 'notified': False}}
         )
         print(f"Next reminder scheduled for {reminder['title']} at {next_time}")
 
-# Start scheduler on app startup
-scheduler = BackgroundScheduler()
-def schedule_async_job():
-    try:
-        loop = asyncio.get_event_loop()
-        if loop.is_running():
-            loop.create_task(check_and_send_reminders())
-        else:
-            loop.run_until_complete(check_and_send_reminders())
-    except RuntimeError:
-        # If no running loop, create a new one
-        asyncio.run(check_and_send_reminders())
-scheduler.add_job(schedule_async_job, 'interval', minutes=1)
-scheduler.start()
+
 
 @router.get("/reminders", response_model=List[Reminder])
 async def get_reminders(current_user: dict = Depends(get_current_user)):
-    reminders = await db.reminders.find({"user_email": current_user["email"]}).to_list(100)
-    return reminders
+    try:
+        # Try MongoDB first
+        reminders = await db.reminders.find({"user_email": current_user["email"]}).to_list(100)
+        return reminders
+    except Exception as e:
+        print(f"MongoDB error, using in-memory storage: {e}")
+        # Fallback to in-memory storage
+        user_reminders = in_memory_reminders.get(current_user["email"], [])
+        return user_reminders
 
 @router.post("/reminders")
 async def add_reminder(reminder: Reminder, current_user: dict = Depends(get_current_user)):
-    reminder_dict = reminder.dict()
-    reminder_dict["user_email"] = current_user["email"]
-    reminder_dict["notified"] = False
-    reminder_dict["created_at"] = datetime.utcnow().isoformat()
-    await db.reminders.insert_one(reminder_dict)
-    
-    # Log the reminder creation for debugging
-    print(f"Reminder created: {reminder_dict['title']} for {reminder_dict['user_email']} at {reminder_dict['time']}")
-    
-    return {"msg": "Reminder added successfully with email/SMS notifications enabled"}
+    try:
+        reminder_dict = reminder.dict()
+        reminder_dict["user_email"] = current_user["email"]
+        reminder_dict["notified"] = False
+        reminder_dict["created_at"] = datetime.utcnow().isoformat()
+        reminder_dict["_id"] = str(datetime.utcnow().timestamp())  # Generate unique ID
+        
+        # Allow user to specify notification method, default to both
+        if not reminder_dict.get('notify_method'):
+            reminder_dict['notify_method'] = 'both'  # options: 'email', 'sms', 'both'
+        
+        try:
+            # Try MongoDB first
+            result = await db.reminders.insert_one(reminder_dict)
+            print(f"Reminder saved to MongoDB: {result.inserted_id}")
+        except Exception as e:
+            print(f"MongoDB failed, using in-memory storage: {e}")
+            # Fallback to in-memory storage
+            if current_user["email"] not in in_memory_reminders:
+                in_memory_reminders[current_user["email"]] = []
+            in_memory_reminders[current_user["email"]].append(reminder_dict)
+            print(f"Reminder saved to in-memory storage for {current_user['email']}")
+        
+        # Log the reminder creation for debugging
+        print(f"Reminder created: {reminder_dict['title']} for {reminder_dict['user_email']} at {reminder_dict['time']} (notify: {reminder_dict['notify_method']})")
+
+        return {
+            "msg": "Reminder added successfully with notifications enabled",
+            "reminder_id": reminder_dict["_id"],
+            "reminder": reminder_dict
+        }
+    except Exception as e:
+        print(f"Error creating reminder: {e}")
+        raise HTTPException(status_code=500, detail=f"Failed to create reminder: {str(e)}")
 
 @router.delete("/reminders/{reminder_id}")
 async def delete_reminder(reminder_id: str, current_user: dict = Depends(get_current_user)):
-    result = await db.reminders.delete_one({"_id": reminder_id, "user_email": current_user["email"]})
-    if result.deleted_count == 0:
-        raise HTTPException(status_code=404, detail="Reminder not found")
-    return {"msg": "Reminder deleted"}
+    try:
+        # Try MongoDB first
+        result = await db.reminders.delete_one({"_id": reminder_id, "user_email": current_user["email"]})
+        if result.deleted_count > 0:
+            return {"msg": "Reminder deleted from MongoDB"}
+    except Exception as e:
+        print(f"MongoDB delete failed: {e}")
+    
+    # Fallback to in-memory storage
+    if current_user["email"] in in_memory_reminders:
+        in_memory_reminders[current_user["email"]] = [
+            r for r in in_memory_reminders[current_user["email"]] 
+            if r["_id"] != reminder_id
+        ]
+        return {"msg": "Reminder deleted from in-memory storage"}
+    
+    raise HTTPException(status_code=404, detail="Reminder not found")
 
 @router.post("/reminders/mark-taken")
 async def mark_reminder_taken(action: ReminderAction, current_user: dict = Depends(get_current_user)):
@@ -249,3 +303,8 @@ async def sync_reminders(current_user: dict = Depends(get_current_user)):
     }).to_list(100)
     
     return {"msg": f"Synced {len(reminders)} reminders", "count": len(reminders)}
+
+# TEST ENDPOINT - No authentication required
+@router.get("/test")
+async def test_reminders():
+    return {"msg": "Reminders router is working!", "timestamp": datetime.utcnow().isoformat()}

@@ -188,7 +188,7 @@ const Chat = () => {
                   </div>
                 )}
                 <div
-                  className={`max-w-[85%] px-4 py-2 rounded-xl text-sm shadow break-words relative ${
+                  className={`max-w-[85%] px-4 py-2 rounded-xl text-base shadow break-words relative ${
                     msg.sender === 'user'
                       ? 'ml-auto bg-primary-500 text-white rounded-br-none'
                       : 'mr-auto bg-neutral-150 text-neutral-900 rounded-bl-none'
@@ -204,10 +204,10 @@ const Chat = () => {
                       whiteSpace: 'pre-line',
                       lineHeight: msg.sender === 'bot' ? 1.6 : undefined,
                     }}
-                    className={msg.sender === 'bot' ? 'text-sm leading-relaxed' : ''}
+                    className={msg.sender === 'bot' ? 'text-base leading-relaxed' : ''}
                   >
                     {msg.sender === 'bot' ? (
-                      <div className="prose prose-sm max-w-none">
+                      <div className="prose prose-base max-w-none">
                         {msg.text
                           // Remove markdown symbols
                           .replace(/\*\*/g, '')  // Remove bold

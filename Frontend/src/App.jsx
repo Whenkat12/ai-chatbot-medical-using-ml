@@ -5,7 +5,7 @@ import { AuthProvider } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import Navbar from './components/Navbar';
-import Toast from './components/Toast';
+// import Toast from './components/Toast';
 import Home from './pages/Home';
 import Dashboard from './pages/Dashboard';
 import AdminDashboard from './pages/AdminDashboard';
@@ -186,7 +186,7 @@ function App() {
               </main>
               
               {/* Global components */}
-              <Toast />
+              {/* <Toast /> */}
             </div>
           </Router>
         </AuthProvider>

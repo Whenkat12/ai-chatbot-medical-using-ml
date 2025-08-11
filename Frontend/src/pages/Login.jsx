@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
 import { auth, googleProvider } from '../firebase/firebaseConfig';
-import { toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+// import { toast } from 'react-toastify';
+// import 'react-toastify/dist/ReactToastify.css';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { Mail, Lock, Eye, EyeOff, Stethoscope, AlertCircle, Loader2 } from 'lucide-react';
@@ -68,7 +68,7 @@ const Login = () => {
           });
           
           if (loginResult.success) {
-            toast.success('Google login successful!');
+            window.alert('Google login successful!');
             navigate('/dashboard', { replace: true });
           }
         } else {
@@ -79,7 +79,7 @@ const Login = () => {
         // Fallback: use frontend-only authentication
         const loginResult = await authGoogleLogin(googleUser);
         if (loginResult.success) {
-          toast.success('Google login successful! (Frontend only)');
+          window.alert('Google login successful! (Frontend only)');
           navigate('/dashboard', { replace: true });
         }
       }

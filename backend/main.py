@@ -289,7 +289,12 @@ app.include_router(chatbot_api_router, prefix="/api", tags=["Gemini Chatbot"])
 # ---------- INCLUDE ROUTERS ----------
 app.include_router(chatbot_router, prefix="/api/chatbot", tags=["Chatbot"])
 app.include_router(appointments_router, prefix="/api/appointments", tags=["Appointments"])
+# Register reminders router
 app.include_router(reminders_router, prefix="/api/reminders", tags=["Reminders"])
+
+# Start background reminder task
+from reminders import start_reminder_background_task
+start_reminder_background_task(app)
 app.include_router(push_router, prefix="/api", tags=["Push Notifications"])
 app.include_router(profile_router, prefix="/api/user", tags=["User Profile"])
 

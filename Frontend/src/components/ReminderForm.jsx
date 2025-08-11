@@ -1,9 +1,19 @@
 import React, { useState, useEffect } from 'react';
-import { toast } from 'react-toastify';
+import { toast, ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 import { Pill, Clock, Calendar, Plus, Loader2, CheckCircle, Bell } from 'lucide-react';
 import notificationService from '../services/notificationService';
+import reminderNotificationService from '../services/reminderNotificationService';
+import { createReminder } from '../services/api';
 
-const ReminderForm = ({ onReminderAdded }) => {
+const frequencies = [
+  { value: 'once', label: 'Once a day' },
+  { value: 'twice', label: 'Twice a day' },
+  { value: 'thrice', label: 'Thrice a day' },
+  { value: 'custom', label: 'Custom' },
+];
+
+function ReminderForm({ onReminderAdded }) {
   const [formData, setFormData] = useState({
     medicineName: '',
     dosage: '',
@@ -13,144 +23,138 @@ const ReminderForm = ({ onReminderAdded }) => {
     endDate: '',
     notes: ''
   });
-  const [isLoading, setIsLoading] = useState(false);
   const [success, setSuccess] = useState(false);
-
-  const frequencies = [
-    { value: 'once', label: 'Once daily' },
-    { value: 'twice', label: 'Twice daily' },
-    { value: 'three', label: 'Three times daily' },
-    { value: 'four', label: 'Four times daily' },
-    { value: 'custom', label: 'Custom schedule' }
-  ];
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      [name]: value
+      [name]: value,
     }));
-
-    // Update times array based on frequency
-    if (name === 'frequency') {
-      let timesCount = 1;
-      switch (value) {
-        case 'twice': timesCount = 2; break;
-        case 'three': timesCount = 3; break;
-        case 'four': timesCount = 4; break;
-        case 'custom': timesCount = formData.times.length; break;
-      }
-      
-      const newTimes = Array.from({ length: timesCount }, (_, i) => 
-        formData.times[i] || ''
-      );
-      
-      setFormData(prev => ({
-        ...prev,
-        times: newTimes
-      }));
-    }
   };
 
   const updateTime = (index, time) => {
     const newTimes = [...formData.times];
     newTimes[index] = time;
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      times: newTimes
+      times: newTimes,
     }));
   };
 
   const addTime = () => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      times: [...prev.times, '']
+      times: [...prev.times, ''],
     }));
   };
 
   const removeTime = (index) => {
     if (formData.times.length > 1) {
-      setFormData(prev => ({
+      setFormData((prev) => ({
         ...prev,
-        times: prev.times.filter((_, i) => i !== index)
+        times: prev.times.filter((_, i) => i !== index),
       }));
     }
   };
 
-  // Initialize notification service on mount
   useEffect(() => {
-    notificationService.initialize().then(success => {
+    reminderNotificationService.initialize().then((success) => {
       if (success) {
-        console.log('Notification service initialized');
+        console.log('Reminder notification service initialized');
+  toast.success('Notifications enabled! You will receive reminder notifications.');
       } else {
-        toast.warn('Enable browser notifications to receive medication reminders!');
+  toast.info('Enable browser notifications to receive medication reminders!');
+      }
+    });
+    notificationService.initialize().then((success) => {
+      if (success) {
+        console.log('General notification service initialized');
       }
     });
   }, []);
 
-  // Helper to schedule notifications using the notification service
   const scheduleNotification = (reminder) => {
     if (!notificationService.isNotificationEnabled()) {
-      toast.warn('Enable browser notifications to receive medication reminders!');
+  toast.info('Enable browser notifications to receive medication reminders!');
       return;
     }
-    
-    // Schedule recurring notifications
     notificationService.scheduleRecurringNotification(reminder);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsLoading(true);
-
     try {
-      // Create reminder data
-      const reminderData = {
-        title: formData.medicineName,
-        time: formData.startDate + 'T' + formData.times[0] + ':00Z', // Convert to ISO format
-        dosage: formData.dosage,
-        frequency: formData.frequency,
-        times: formData.times.filter(time => time.trim() !== ''),
-        startDate: formData.startDate,
-        endDate: formData.endDate,
-        notes: formData.notes
-      };
-
-      // Send to backend for email/SMS notifications
-      try {
-        const response = await fetch('http://localhost:8000/api/reminders', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${localStorage.getItem('token')}` // Add auth token
-          },
-          body: JSON.stringify(reminderData)
-        });
-
-        if (response.ok) {
-          console.log('Reminder sent to backend for notifications');
-        } else {
-          console.warn('Backend notification setup failed, using local notifications only');
-        }
-      } catch (backendError) {
-        console.warn('Backend unavailable, using local notifications only:', backendError);
+      if (!formData.medicineName.trim()) {
+  toast.error('Please enter a medicine name');
+        setIsLoading(false);
+        return;
+      }
+      if (!formData.dosage.trim()) {
+  toast.error('Please enter dosage information');
+        setIsLoading(false);
+        return;
+      }
+      if (!formData.frequency) {
+  toast.error('Please select frequency');
+        setIsLoading(false);
+        return;
+      }
+      if (!formData.startDate) {
+  toast.error('Please select a start date');
+        setIsLoading(false);
+        return;
+      }
+      if (!formData.times[0] || !formData.times[0].trim()) {
+  toast.error('Please select at least one reminder time');
+        setIsLoading(false);
+        return;
       }
 
-      // Create local reminder for UI
-      const newReminder = {
-        id: Date.now(),
-        ...formData,
-        times: formData.times.filter(time => time.trim() !== ''),
-        createdAt: new Date().toISOString()
+      const reminderData = {
+        title: formData.medicineName,
+        time: formData.startDate + 'T' + formData.times[0] + ':00Z',
+        dosage: formData.dosage,
+        frequency: formData.frequency,
+        times: formData.times.filter((time) => time.trim() !== ''),
+        startDate: formData.startDate,
+        endDate: formData.endDate,
+        notes: formData.notes,
+        isActive: true,
       };
-      
-      // Schedule local notification as fallback
+
+      let backendResponse = null;
+      try {
+        const response = await createReminder(reminderData);
+        console.log('Reminder created successfully:', response);
+        backendResponse = response;
+  toast.success('Reminder created successfully!');
+      } catch (backendError) {
+        console.error('Backend error:', backendError);
+  toast.warn('Backend unavailable, creating local reminder only');
+      }
+
+      const newReminder = {
+        id: backendResponse?.reminder_id || backendResponse?._id || Date.now().toString(),
+        ...formData,
+        times: formData.times.filter((time) => time.trim() !== ''),
+        createdAt: new Date().toISOString(),
+        isActive: true,
+      };
+
+      const existingReminders = JSON.parse(localStorage.getItem('localReminders') || '[]');
+      existingReminders.push(newReminder);
+      localStorage.setItem('localReminders', JSON.stringify(existingReminders));
+
+      reminderNotificationService.scheduleReminder(newReminder);
       scheduleNotification(newReminder);
+
       onReminderAdded && onReminderAdded(newReminder);
       setSuccess(true);
       setIsLoading(false);
 
-      // Reset form
       setTimeout(() => {
         setFormData({
           medicineName: '',
@@ -159,7 +163,7 @@ const ReminderForm = ({ onReminderAdded }) => {
           times: [''],
           startDate: '',
           endDate: '',
-          notes: ''
+          notes: '',
         });
         setSuccess(false);
       }, 2000);
@@ -190,7 +194,6 @@ const ReminderForm = ({ onReminderAdded }) => {
           <p className="text-subtleAccent">Set up a medication reminder schedule</p>
         </div>
       </div>
-
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
@@ -210,7 +213,6 @@ const ReminderForm = ({ onReminderAdded }) => {
               />
             </div>
           </div>
-
           <div>
             <label className="block text-sm font-medium text-neutral-900 mb-2">
               Dosage *
@@ -226,7 +228,6 @@ const ReminderForm = ({ onReminderAdded }) => {
             />
           </div>
         </div>
-
         <div>
           <label className="block text-sm font-medium text-neutral-900 mb-2">
             Frequency *
@@ -236,7 +237,7 @@ const ReminderForm = ({ onReminderAdded }) => {
             value={formData.frequency}
             onChange={handleChange}
             required
-          className="w-full px-4 py-3 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
+            className="w-full px-4 py-3 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
           >
             <option value="">Select frequency</option>
             {frequencies.map((freq) => (
@@ -246,7 +247,6 @@ const ReminderForm = ({ onReminderAdded }) => {
             ))}
           </select>
         </div>
-
         {formData.frequency && (
           <div>
             <label className="block text-sm font-medium text-neutral-900 mb-3">
@@ -269,7 +269,7 @@ const ReminderForm = ({ onReminderAdded }) => {
                     <button
                       type="button"
                       onClick={() => removeTime(index)}
-                    className="p-2 text-accent hover:bg-accent/10 rounded-lg transition-colors duration-200"
+                      className="p-2 text-accent hover:bg-accent/10 rounded-lg transition-colors duration-200"
                     >
                       ×
                     </button>
@@ -277,7 +277,6 @@ const ReminderForm = ({ onReminderAdded }) => {
                 </div>
               ))}
             </div>
-
             {formData.frequency === 'custom' && (
               <button
                 type="button"
@@ -290,7 +289,6 @@ const ReminderForm = ({ onReminderAdded }) => {
             )}
           </div>
         )}
-
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
             <label className="block text-sm font-medium text-neutral-900 mb-2">
@@ -309,7 +307,6 @@ const ReminderForm = ({ onReminderAdded }) => {
               />
             </div>
           </div>
-
           <div>
             <label className="block text-sm font-medium text-neutral-900 mb-2">
               End Date (Optional)
@@ -327,7 +324,6 @@ const ReminderForm = ({ onReminderAdded }) => {
             </div>
           </div>
         </div>
-
         <div>
           <label className="block text-sm font-medium text-neutral-900 mb-2">
             Additional Notes (Optional)
@@ -337,31 +333,55 @@ const ReminderForm = ({ onReminderAdded }) => {
             value={formData.notes}
             onChange={handleChange}
             rows={3}
-          className="w-full px-4 py-3 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
+            className="w-full px-4 py-3 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
             placeholder="Any special instructions or notes..."
           />
         </div>
-
-        <button
-          type="submit"
-          disabled={isLoading}
-          className="w-full bg-primary text-white py-3 px-6 rounded-lg hover:bg-primary/80 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 flex items-center justify-center space-x-2"
-        >
-          {isLoading ? (
-            <>
-              <Loader2 className="h-5 w-5 animate-spin" />
-              <span>Creating Reminder...</span>
-            </>
-          ) : (
-            <>
-              <Plus className="h-5 w-5" />
-              <span>Create Reminder</span>
-            </>
-          )}
-        </button>
+        <div className="flex space-x-3">
+          <button
+            type="button"
+            onClick={() => {
+              if (reminderNotificationService.sendTestNotification()) {
+                toast.success('Test notification sent! Check your notifications.');
+              } else {
+                toast.info('Please enable notifications first');
+  // ...existing code...
+  // Add ToastContainer at the root of the component
+  // (If already present in App.jsx, you can remove this)
+  return (
+    <>
+      {/* ...existing form code... */}
+      <ToastContainer position="top-right" autoClose={3000} hideProgressBar={false} newestOnTop closeOnClick pauseOnFocusLoss draggable pauseOnHover />
+    </>
+  );
+              }
+            }}
+            className="flex-1 bg-accent text-white py-3 px-6 rounded-lg hover:bg-accent/80 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 transition-all duration-200 flex items-center justify-center space-x-2"
+          >
+            <Bell className="h-5 w-5" />
+            <span>Test Notifications</span>
+          </button>
+          <button
+            type="submit"
+            disabled={isLoading}
+            className="flex-1 bg-primary text-white py-3 px-6 rounded-lg hover:bg-primary/80 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 flex items-center justify-center space-x-2"
+          >
+            {isLoading ? (
+              <>
+                <Loader2 className="h-5 w-5 animate-spin" />
+                <span>Creating Reminder...</span>
+              </>
+            ) : (
+              <>
+                <Plus className="h-5 w-5" />
+                <span>Create Reminder</span>
+              </>
+            )}
+          </button>
+        </div>
       </form>
     </div>
   );
-};
+}
 
 export default ReminderForm;
